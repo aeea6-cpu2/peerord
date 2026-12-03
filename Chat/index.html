@@ -40,6 +40,18 @@
             }
         }
     </script>
+    <style>
+        @keyframes sparkleAnim {
+            0%, 100% { opacity: 0.4; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .animate-sparkle { animation: sparkleAnim 2s infinite ease-in-out; }
+        .rainbow-text {
+            background: linear-gradient(to right, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
 </head>
 <body class="bg-discord-dark text-discord-text font-sans antialiased h-screen w-screen overflow-hidden select-none">
 
@@ -52,6 +64,7 @@
     <div id="auth-screen" class="h-full w-full flex items-center justify-center bg-discord-darkest p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl p-6 sm:p-8 border border-discord-darker">
             <div class="text-center mb-6">
+                <!-- Unique P2P Mesh Logo -->
                 <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 via-discord-blurple to-emerald-500 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg">
                     <svg class="w-10 h-10 text-white" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="11" cy="20" r="4.5" fill="currentColor"/>
@@ -87,8 +100,9 @@
                 </button>
             </form>
 
+            <!-- Browser Quick Login Accounts -->
             <div id="browser-accounts-container" class="mt-4 pt-3 border-t border-discord-darker hidden">
-                <p class="text-xs font-bold uppercase text-discord-muted mb-2">Saved Browser Accounts</p>
+                <p class="text-xs font-bold uppercase text-discord-muted mb-2">Saved Browser Accounts (1-Click Login)</p>
                 <div id="browser-accounts-list" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto"></div>
             </div>
 
@@ -97,7 +111,7 @@
                     <span id="auth-toggle-text">Need an account?</span>
                     <button type="button" id="auth-toggle-btn" class="text-discord-blurple hover:underline font-medium ml-1">Register</button>
                 </div>
-                <span class="text-[10px] text-discord-muted/60">PeerCord v2.5 Stable</span>
+                <span class="text-[10px] text-discord-muted/60" id="version-footer-text">PeerCord v3.0 Stable P2P</span>
             </div>
         </div>
     </div>
@@ -115,7 +129,7 @@
             
             <!-- Server Navigation Rail -->
             <nav class="w-[70px] bg-discord-darkest flex flex-col items-center py-3 gap-2 border-r border-black/30 flex-shrink-0 overflow-y-auto">
-                <!-- Home / Direct Messages Button -->
+                <!-- Home / Direct Messages Button (Unique P2P Mesh Logo) -->
                 <button id="nav-home-btn" title="Direct Messages" class="w-12 h-12 rounded-2xl bg-discord-blurple text-white flex items-center justify-center shadow-md hover:rounded-xl transition-all duration-150">
                     <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="11" cy="20" r="4.5" fill="currentColor"/>
@@ -445,12 +459,15 @@
     <div id="mod-panel-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-lg rounded-2xl shadow-2xl border border-discord-darker p-6 max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Server Moderation Panel</h3>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-gavel text-amber-400"></i>
+                    <h3 class="text-lg font-bold text-white">Server Moderation Panel</h3>
+                </div>
                 <button id="close-mod-panel" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="space-y-4">
                 <div>
-                    <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Member Moderation (Kick / Ban / Mute)</h4>
+                    <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Member Moderation (Warn / Mute / Kick / Ban)</h4>
                     <div id="mod-members-list" class="space-y-2"></div>
                 </div>
                 <div>
@@ -594,39 +611,6 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: SERVER MODERATION PANEL             -->
-    <!-- ========================================== -->
-    <div id="mod-panel-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-        <div class="bg-discord-dark w-full max-w-2xl rounded-xl shadow-2xl border border-discord-darker p-6 max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-gavel text-amber-400"></i>
-                    <h3 class="text-lg font-bold text-white">Server Moderation Panel</h3>
-                </div>
-                <button id="close-mod-panel-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <!-- Member Moderation Controls -->
-            <div class="mb-6">
-                <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Members Management</h4>
-                <div id="mod-members-list" class="space-y-2"></div>
-            </div>
-
-            <!-- Banned Users List -->
-            <div class="mb-6">
-                <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Banned Users</h4>
-                <div id="mod-banned-list" class="space-y-2"></div>
-            </div>
-
-            <!-- Audit / Warning Log -->
-            <div>
-                <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Moderation & Warning Logs</h4>
-                <div id="mod-logs-list" class="space-y-1.5 max-h-40 overflow-y-auto bg-discord-darkest p-3 rounded-lg text-xs"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
     <!-- MODAL: ADD / CONNECT TO FRIEND             -->
     <!-- ========================================== -->
     <div id="add-friend-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
@@ -724,15 +708,15 @@
     <!-- ========================================== -->
     <script>
         /**
-         * PeerCord - Serverless P2P Discord-like App
-         * Uses IndexedDB for local storage & PeerJS (WebRTC) for direct P2P communication.
+         * PeerCord v3.0 - Serverless P2P Discord-like App
+         * Fully polished with unique accounts, profiles, shop, daily quests, server discovery, and P2P WebRTC.
          */
 
-        const PEER_PREFIX = 'peercord-v2-user-';
+        const PEER_PREFIX = 'peercord-v3-user-';
 
         const state = {
             db: null,
-            currentUser: null,      // { username, passwordHash, coins, dailyQuestTimestamp, completedQuests, activeEffect, bio, pronouns, settings }
+            currentUser: null,      // { username, passwordHash, coins, dailyQuestTimestamp, completedQuests, activeEffect, unlockedEffects, bio, pronouns, settings }
             peer: null,             // PeerJS instance
             localChannel: null,     // BroadcastChannel fallback for multi-tab
             isLocalSandboxMode: false,
@@ -1051,7 +1035,7 @@
 
         function initLocalBroadcastBridge(myUsername) {
             if (state.localChannel) state.localChannel.close();
-            const channel = new BroadcastChannel('peercord_local_p2p_bus_v2');
+            const channel = new BroadcastChannel('peercord_local_p2p_bus_v3');
             state.localChannel = channel;
 
             channel.onmessage = async (event) => {
@@ -1570,12 +1554,17 @@
             return `<p class="text-sm text-discord-text whitespace-pre-wrap break-words leading-relaxed">${linkedText}</p>${youtubeEmbed}`;
         }
 
-        function appendMessageToUI(msg, serverContext = null) {
+        async function appendMessageToUI(msg, serverContext = null) {
             const container = document.getElementById('messages-container');
             const isMe = msg.sender === state.currentUser.username;
             const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+            let senderUser = isMe ? state.currentUser : (await dbGetUser(msg.sender) || { username: msg.sender, activeEffect: null });
             let senderColor = isMe ? '#ffffff' : '#34d399';
+            let nameClass = 'font-semibold text-sm cursor-pointer profile-trigger hover:underline';
+            if (senderUser.activeEffect === 'fx_rainbow') nameClass += ' rainbow-text';
+            else if (senderUser.activeEffect === 'fx_sparkle') nameClass += ' animate-sparkle';
+
             let roleBadgeHTML = '';
             if (serverContext) {
                 const topRole = getMemberTopRole(serverContext, msg.sender);
@@ -1583,6 +1572,10 @@
                     senderColor = topRole.color;
                     roleBadgeHTML = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-discord-darkest border border-white/10" style="color:${topRole.color}">${topRole.name}</span>`;
                 }
+            }
+
+            if (senderUser.activeEffect === 'fx_vip') {
+                roleBadgeHTML += ` <span class="text-[10px] text-amber-400 font-bold px-1.5 py-0.5 bg-amber-500/10 rounded">👑 VIP</span>`;
             }
 
             let bodyHTML = '';
@@ -1601,7 +1594,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-semibold text-sm cursor-pointer profile-trigger hover:underline" data-user="${msg.sender}" style="color:${senderColor}">${msg.sender}</span>
+                        <span class="${nameClass}" data-user="${msg.sender}" style="color:${senderUser.activeEffect === 'fx_rainbow' ? 'inherit' : senderColor}">${msg.sender}</span>
                         ${roleBadgeHTML}
                         <span class="text-[11px] text-discord-muted">${timeStr} ${editedTag}</span>
                     </div>
@@ -1648,6 +1641,7 @@
             await refreshServersList();
             await selectServer(serverId);
             broadcastMyPublicServers();
+            checkQuestProgress('quest_join');
             showToast(`Server "${serverObj.name}" created!`, 'success');
         }
 
@@ -1703,6 +1697,7 @@
 
             await refreshServersList();
             await selectServer(existing.serverId);
+            checkQuestProgress('quest_join');
             showToast(`Joined "${existing.name}"!`, 'success');
         }
 
@@ -1846,6 +1841,13 @@
                 dbSaveUser(state.currentUser);
                 updateCoinsDisplay();
                 showToast('Quest Completed: Send a message! (+25 Coins)', 'success');
+            } else if (actionType === 'quest_join' && !completed.includes('q2')) {
+                completed.push('q2');
+                state.currentUser.completedQuests = completed;
+                state.currentUser.coins = (state.currentUser.coins || 0) + 50;
+                dbSaveUser(state.currentUser);
+                updateCoinsDisplay();
+                showToast('Quest Completed: Community Explorer! (+50 Coins)', 'success');
             }
         }
 
@@ -1899,7 +1901,6 @@
                 { id: 'q2', title: '🌐 Community Explorer', desc: 'Discover and join a public P2P server.', reward: 50 }
             ];
 
-            quests.earned = true;
             quests.forEach(q => {
                 const isDone = completed.includes(q.id);
                 const qCard = document.createElement('div');
@@ -2204,7 +2205,6 @@
                 card.querySelector('.join-srv-btn').onclick = async () => {
                     await joinServer(srv);
                     document.getElementById('discover-servers-modal').classList.add('hidden');
-                    checkQuestProgress('quest_join');
                 };
                 grid.appendChild(card);
             });
@@ -2237,6 +2237,14 @@
                     await dbSaveServer(server);
                     syncServerToAllMembers(server);
                     showToast(`Warned @${member}`, 'success');
+                    openModPanel();
+                };
+                row.querySelector('.mute-btn').onclick = async () => {
+                    server.mutedMembers[member] = Date.now() + (15 * 60 * 1000);
+                    server.auditLog.unshift(`[Mod] @${state.currentUser.username} muted @${member} for 15m`);
+                    await dbSaveServer(server);
+                    syncServerToAllMembers(server);
+                    showToast(`Muted @${member} for 15m`, 'success');
                     openModPanel();
                 };
                 row.querySelector('.kick-btn').onclick = async () => {

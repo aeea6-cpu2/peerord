@@ -51,6 +51,16 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        @keyframes rainbowBorder {
+            0% { border-color: #ef4444; }
+            20% { border-color: #f59e0b; }
+            40% { border-color: #10b981; }
+            60% { border-color: #3b82f6; }
+            80% { border-color: #8b5cf6; }
+            100% { border-color: #ef4444; }
+        }
+        .rainbow-border { animation: rainbowBorder 4s infinite linear; border-width: 3px; }
+        .sparkle-border { box-shadow: 0 0 15px rgba(88, 101, 242, 0.6); }
     </style>
 </head>
 <body class="bg-discord-dark text-discord-text font-sans antialiased h-screen w-screen overflow-hidden select-none">
@@ -111,7 +121,7 @@
                     <span id="auth-toggle-text">Need an account?</span>
                     <button type="button" id="auth-toggle-btn" class="text-discord-blurple hover:underline font-medium ml-1">Register</button>
                 </div>
-                <span class="text-[10px] text-discord-muted/60" id="version-footer-text">PeerCord v3.0 Stable P2P</span>
+                <span class="text-[10px] text-discord-muted/60" id="version-footer-text">PeerCord v3.2 Stable P2P</span>
             </div>
         </div>
     </div>
@@ -167,7 +177,7 @@
                 <!-- DM Top Header -->
                 <div id="dm-sidebar-header" class="p-3 border-b border-discord-darkest shadow-sm flex items-center justify-between gap-2">
                     <button id="open-add-friend-btn" class="flex-1 bg-discord-darkest hover:bg-discord-dark text-discord-muted hover:text-white text-sm font-medium py-2 px-3 rounded-lg flex items-center justify-between transition">
-                        <span>Find DM</span>
+                        <span>Find / Add Friend</span>
                         <i class="fa-solid fa-user-plus text-xs"></i>
                     </button>
                 </div>
@@ -216,7 +226,7 @@
                 <div class="bg-discord-darkest p-2.5 flex items-center justify-between">
                     <div id="my-profile-trigger" class="flex items-center gap-2.5 min-w-0 cursor-pointer hover:opacity-80 transition" title="Edit Profile">
                         <div class="relative flex-shrink-0">
-                            <div id="my-avatar" class="w-9 h-9 rounded-full bg-discord-blurple flex items-center justify-center text-white font-bold text-sm">
+                            <div id="my-avatar" class="w-9 h-9 rounded-full bg-discord-blurple flex items-center justify-center text-white font-bold text-sm overflow-hidden">
                                 U
                             </div>
                             <span id="my-status-dot" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-yellow-500 border-2 border-discord-darkest"></span>
@@ -383,12 +393,12 @@
     <!-- MODAL: PROFILE VIEW & EDIT                 -->
     <!-- ========================================== -->
     <div id="profile-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-        <div class="bg-discord-dark w-full max-w-md rounded-2xl shadow-2xl border border-discord-darker p-6 relative overflow-hidden">
-            <div id="profile-banner" class="h-24 -mx-6 -mt-6 bg-gradient-to-r from-indigo-500 via-discord-blurple to-emerald-500 relative">
+        <div id="profile-card-container" class="bg-discord-dark w-full max-w-md rounded-2xl shadow-2xl border border-discord-darker p-6 relative overflow-hidden">
+            <div id="profile-banner-box" class="h-28 -mx-6 -mt-6 bg-gradient-to-r from-indigo-500 via-discord-blurple to-emerald-500 relative bg-cover bg-center">
                 <button id="close-profile-modal" class="absolute top-3 right-3 bg-black/40 hover:bg-black/70 text-white w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="px-2 pb-2 relative -mt-10 mb-4 flex items-end justify-between">
-                <div id="profile-avatar-box" class="w-20 h-20 rounded-full bg-discord-blurple border-4 border-discord-dark flex items-center justify-center text-white text-3xl font-bold shadow-lg">U</div>
+                <div id="profile-avatar-box" class="w-20 h-20 rounded-full bg-discord-blurple border-4 border-discord-dark flex items-center justify-center text-white text-3xl font-bold shadow-lg overflow-hidden bg-cover bg-center">U</div>
                 <div id="profile-effect-badge" class="text-xs px-2.5 py-1 rounded-full bg-discord-darker border border-discord-hover text-discord-muted font-medium">No Effect</div>
             </div>
             
@@ -405,6 +415,15 @@
                 <!-- Editable section if viewing self -->
                 <div id="profile-edit-section" class="hidden space-y-3 pt-3 border-t border-discord-darker">
                     <h4 class="text-xs font-bold uppercase text-discord-muted">Edit Your Profile</h4>
+                    <div>
+                        <label class="block text-[11px] text-discord-muted mb-1">Avatar Image URL (or upload below)</label>
+                        <input type="text" id="edit-avatar-url" placeholder="https://..." class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none mb-1">
+                        <input type="file" id="edit-avatar-file" accept="image/*" class="text-xs text-discord-muted">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-discord-muted mb-1">Banner Image URL</label>
+                        <input type="text" id="edit-banner-url" placeholder="https://..." class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none">
+                    </div>
                     <div>
                         <label class="block text-[11px] text-discord-muted mb-1">Pronouns</label>
                         <input type="text" id="edit-pronouns-input" placeholder="e.g. they/them" class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none">
@@ -620,7 +639,7 @@
                 <button id="close-add-friend-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-xs text-discord-muted mb-4">
-                Enter your friend's exact username. Both of you must be logged in to establish a direct peer-to-peer link.
+                Enter your friend's exact username. This will add them to your Direct Messages list and connect via P2P.
             </p>
             <form id="add-friend-form" class="space-y-4">
                 <div>
@@ -639,12 +658,12 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: USER SETTINGS & MESSAGE RETENTION   -->
+    <!-- MODAL: USER SETTINGS & CACHE CLEAR         -->
     <!-- ========================================== -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl border border-discord-darker p-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Storage & Retention Settings</h3>
+                <h3 class="text-lg font-bold text-white">Storage & Cache Settings</h3>
                 <button id="close-settings-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
@@ -653,7 +672,6 @@
                     <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Max Messages Per Conversation</label>
                     <input type="number" id="setting-max-messages" min="10" max="10000" value="200"
                         class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                    <p class="text-[11px] text-discord-muted mt-1">Older messages beyond this count are automatically pruned from IndexedDB.</p>
                 </div>
 
                 <div>
@@ -667,11 +685,11 @@
                     </select>
                 </div>
 
-                <div class="pt-2 border-t border-discord-darker flex items-center justify-between">
-                    <button type="button" id="purge-now-btn" class="text-xs text-discord-red hover:underline font-medium">
-                        Run Cleanup Now
+                <div class="pt-4 border-t border-discord-darker flex flex-col gap-3">
+                    <button type="button" id="clear-all-data-btn" class="w-full bg-discord-red/20 hover:bg-discord-red text-discord-red hover:text-white font-semibold py-2 rounded-lg text-xs transition">
+                        Clear All IndexedDB Data & Cache (Reset App)
                     </button>
-                    <div class="flex gap-2">
+                    <div class="flex justify-end gap-2">
                         <button type="button" id="cancel-settings" class="px-4 py-2 text-sm text-discord-muted hover:text-white">Cancel</button>
                         <button type="submit" class="bg-discord-green hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
                             Save Settings
@@ -708,26 +726,25 @@
     <!-- ========================================== -->
     <script>
         /**
-         * PeerCord v3.0 - Serverless P2P Discord-like App
-         * Fully polished with unique accounts, profiles, shop, daily quests, server discovery, and P2P WebRTC.
+         * PeerCord v3.2 - Serverless P2P Discord-like App
          */
 
-        const PEER_PREFIX = 'peercord-v3-user-';
+        const PEER_PREFIX = 'peercord-v32-user-';
 
         const state = {
             db: null,
-            currentUser: null,      // { username, passwordHash, coins, dailyQuestTimestamp, completedQuests, activeEffect, unlockedEffects, bio, pronouns, settings }
-            peer: null,             // PeerJS instance
-            localChannel: null,     // BroadcastChannel fallback for multi-tab
+            currentUser: null,
+            peer: null,
+            localChannel: null,
             isLocalSandboxMode: false,
-            connections: {},        // Map of friendUsername -> DataConnection
-            contacts: [],           // Array of contacts
-            servers: [],            // Joined/Created servers
-            discoveredServers: {},  // Discovered public servers
-            activeView: 'dm',       // 'dm' | 'server'
-            activeChat: null,       // Currently selected friendUsername
-            activeServerId: null,   // Currently selected serverId
-            activeChannelId: null,  // Currently selected channelId
+            connections: {},
+            contacts: [],
+            servers: [],
+            discoveredServers: {},
+            activeView: 'dm',
+            activeChat: null,
+            activeServerId: null,
+            activeChannelId: null,
             showMemberSidebar: true,
             isRegisterMode: false,
             currentCall: null,
@@ -749,9 +766,11 @@
         ];
 
         const SHOP_ITEMS = [
-            { id: 'fx_sparkle', name: '✨ Sparkle Name Effect', cost: 50, desc: 'Adds a glowing animated sparkle aura to your username.' },
-            { id: 'fx_rainbow', name: '🌈 Rainbow Gradient Badge', cost: 100, desc: 'Unlocks a stunning rainbow color cycling badge on your profile.' },
-            { id: 'fx_vip', name: '👑 VIP Golden Crown', cost: 200, desc: 'Equips an exclusive golden crown badge next to your name.' }
+            { id: 'fx_sparkle', name: '✨ Sparkle Name Effect', cost: 50, desc: 'Adds a glowing animated sparkle aura to your name.' },
+            { id: 'fx_rainbow', name: '🌈 Rainbow Gradient Badge', cost: 100, desc: 'Unlocks a rainbow color cycling text effect.' },
+            { id: 'fx_vip', name: '👑 VIP Golden Crown', cost: 200, desc: 'Equips an exclusive golden crown badge.' },
+            { id: 'fx_neon_banner', name: '🌌 Cyber Neon Banner', cost: 150, desc: 'Sets a vibrant animated cyberpunk gradient profile banner.' },
+            { id: 'fx_rainbow_border', name: '⚡ Rainbow Avatar Aura', cost: 175, desc: 'Surrounds your profile icon with a glowing animated rainbow border.' }
         ];
 
         // ==========================================
@@ -759,26 +778,14 @@
         // ==========================================
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open('PeerCordDB', 3);
+                const request = indexedDB.open('PeerCordDB', 4);
 
                 request.onupgradeneeded = (event) => {
                     const db = event.target.result;
-                    if (!db.objectStoreNames.contains('users')) {
-                        db.createObjectStore('users', { keyPath: 'username' });
-                    }
-                    if (!db.objectStoreNames.contains('contacts')) {
-                        const contactStore = db.createObjectStore('contacts', { keyPath: 'id' });
-                        contactStore.createIndex('owner', 'owner', { unique: false });
-                    }
-                    if (!db.objectStoreNames.contains('messages')) {
-                        const msgStore = db.createObjectStore('messages', { keyPath: 'id' });
-                        msgStore.createIndex('owner_chat', ['owner', 'chatWith'], { unique: false });
-                        msgStore.createIndex('owner', 'owner', { unique: false });
-                    }
-                    if (!db.objectStoreNames.contains('servers')) {
-                        const serverStore = db.createObjectStore('servers', { keyPath: 'id' });
-                        serverStore.createIndex('owner', 'owner', { unique: false });
-                    }
+                    if (!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'username' });
+                    if (!db.objectStoreNames.contains('contacts')) db.createObjectStore('contacts', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('servers')) db.createObjectStore('servers', { keyPath: 'id' });
                 };
 
                 request.onsuccess = (event) => {
@@ -832,12 +839,12 @@
                 if (!state.currentUser) return resolve([]);
                 const tx = state.db.transaction('messages', 'readonly');
                 const store = tx.objectStore('messages');
-                const index = store.index('owner_chat');
-                const req = index.getAll([state.currentUser.username, chatKey.toLowerCase()]);
+                const req = store.getAll();
                 req.onsuccess = () => {
-                    const msgs = req.result || [];
-                    msgs.sort((a, b) => a.timestamp - b.timestamp);
-                    resolve(msgs);
+                    const all = req.result || [];
+                    const filtered = all.filter(m => m.chatWith === chatKey.toLowerCase());
+                    filtered.sort((a, b) => a.timestamp - b.timestamp);
+                    resolve(filtered);
                 };
                 req.onerror = () => reject(req.error);
             });
@@ -871,8 +878,7 @@
                 if (!state.currentUser) return resolve();
                 const record = {
                     ...serverObj,
-                    id: `${state.currentUser.username}_${serverObj.serverId}`,
-                    owner: state.currentUser.username
+                    id: serverObj.serverId
                 };
                 const tx = state.db.transaction('servers', 'readwrite');
                 const store = tx.objectStore('servers');
@@ -887,9 +893,12 @@
                 if (!state.currentUser) return resolve([]);
                 const tx = state.db.transaction('servers', 'readonly');
                 const store = tx.objectStore('servers');
-                const index = store.index('owner');
-                const req = index.getAll(state.currentUser.username);
-                req.onsuccess = () => resolve(req.result || []);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const all = req.result || [];
+                    const mine = all.filter(s => s.members && s.members.includes(state.currentUser.username));
+                    resolve(mine);
+                };
                 req.onerror = () => reject(req.error);
             });
         }
@@ -918,12 +927,12 @@
                 if (!state.currentUser) return resolve([]);
                 const tx = state.db.transaction('contacts', 'readonly');
                 const store = tx.objectStore('contacts');
-                const index = store.index('owner');
-                const req = index.getAll(state.currentUser.username);
+                const req = store.getAll();
                 req.onsuccess = () => {
-                    const list = req.result || [];
-                    list.sort((a, b) => b.lastInteraction - a.lastInteraction);
-                    resolve(list);
+                    const all = req.result || [];
+                    const mine = all.filter(c => c.owner === state.currentUser.username);
+                    mine.sort((a, b) => b.lastInteraction - a.lastInteraction);
+                    resolve(mine);
                 };
                 req.onerror = () => reject(req.error);
             });
@@ -931,40 +940,22 @@
 
         async function pruneOldMessages() {
             if (!state.currentUser || !state.db) return 0;
-            const { maxMessages, maxAgeHours } = state.currentUser.settings;
+            const { maxMessages, maxAgeHours } = state.currentUser.settings || { maxMessages: 200, maxAgeHours: 0 };
             const now = Date.now();
             const cutoffTime = maxAgeHours > 0 ? now - (maxAgeHours * 3600 * 1000) : 0;
 
             return new Promise((resolve, reject) => {
                 const tx = state.db.transaction('messages', 'readwrite');
                 const store = tx.objectStore('messages');
-                const index = store.index('owner');
-                const req = index.getAll(state.currentUser.username);
+                const req = store.getAll();
 
                 req.onsuccess = () => {
                     const allMsgs = req.result || [];
-                    const grouped = {};
                     let deletedCount = 0;
-
                     allMsgs.forEach(m => {
                         if (cutoffTime > 0 && m.timestamp < cutoffTime) {
                             store.delete(m.id);
                             deletedCount++;
-                        } else {
-                            if (!grouped[m.chatWith]) grouped[m.chatWith] = [];
-                            grouped[m.chatWith].push(m);
-                        }
-                    });
-
-                    Object.keys(grouped).forEach(chatWith => {
-                        const chatMsgs = grouped[chatWith];
-                        if (chatMsgs.length > maxMessages) {
-                            chatMsgs.sort((a, b) => a.timestamp - b.timestamp);
-                            const excess = chatMsgs.length - maxMessages;
-                            for (let i = 0; i < excess; i++) {
-                                store.delete(chatMsgs[i].id);
-                                deletedCount++;
-                            }
                         }
                     });
                     tx.oncomplete = () => resolve(deletedCount);
@@ -974,7 +965,7 @@
         }
 
         // ==========================================
-        // 2. PEERJS (WEBRTC) & LOCAL TAB BRIDGE
+        // 2. PEERJS & BROADCAST BRIDGE
         // ==========================================
         function initPeer(username) {
             const fullPeerId = PEER_PREFIX + username.toLowerCase();
@@ -991,6 +982,7 @@
                     updateMyConnectionUI(true, 'P2P Online');
                     showToast(`Connected as @${username}`, 'success');
                     state.contacts.forEach(c => connectToPeer(c.friendUsername, true));
+                    broadcastSyncState();
                 });
 
                 peer.on('connection', (conn) => setupDataConnection(conn));
@@ -1000,9 +992,6 @@
                     if (err && (err.name === 'SecurityError' || String(err).includes('SecurityError') || err.type === 'network' || err.type === 'socket-error')) {
                         enableSandboxFallback(username);
                         return;
-                    }
-                    if (err.type === 'unavailable-id') {
-                        showToast('Username already active in another tab.', 'error');
                     }
                 });
             } catch (err) {
@@ -1035,37 +1024,13 @@
 
         function initLocalBroadcastBridge(myUsername) {
             if (state.localChannel) state.localChannel.close();
-            const channel = new BroadcastChannel('peercord_local_p2p_bus_v3');
+            const channel = new BroadcastChannel('peercord_local_p2p_bus_v32');
             state.localChannel = channel;
 
             channel.onmessage = async (event) => {
                 const data = event.data;
                 if (!data || !state.currentUser) return;
-                const me = state.currentUser.username;
-
-                if (data.type === 'presence-ping' && data.from !== me) {
-                    updateContactOnlineStatus(data.from, true);
-                    channel.postMessage({ type: 'presence-pong', from: me, to: data.from });
-                    broadcastMyPublicServers();
-                } else if (data.type === 'presence-pong' && data.to === me) {
-                    updateContactOnlineStatus(data.from, true);
-                } else if (data.type === 'server-discover-request' && data.from !== me) {
-                    broadcastMyPublicServers();
-                } else if (data.type === 'server-directory-ad' && data.server) {
-                    handleDiscoveredServerAd(data.server);
-                } else if (data.type === 'server-sync' && data.server) {
-                    await handleIncomingServerSync(data.server);
-                } else if (data.type === 'server-join-request' && data.host === me) {
-                    await handlePeerJoinServerRequest(data.serverId, data.from);
-                } else if (data.type === 'server-message' && data.from !== me) {
-                    await handleIncomingServerMessage(data);
-                } else if (data.type === 'message-edit' && data.to === me) {
-                    await handleIncomingMessageEdit(data);
-                } else if (data.type === 'message-delete' && data.to === me) {
-                    await handleIncomingMessageDelete(data);
-                } else if (data.type === 'chat-message' && data.to === me) {
-                    await handleIncomingChatMessage(data);
-                }
+                await processIncomingPayload(data);
             };
             channel.postMessage({ type: 'presence-ping', from: myUsername });
         }
@@ -1094,19 +1059,12 @@
                 await dbSaveContact(friendUsername);
                 await refreshContactsList();
                 updateContactOnlineStatus(friendUsername, true);
-                broadcastMyPublicServers();
+                broadcastSyncState();
             });
 
             conn.on('data', async (data) => {
                 if (!data) return;
-                if (data.type === 'server-discover-request') broadcastMyPublicServers();
-                else if (data.type === 'server-directory-ad' && data.server) handleDiscoveredServerAd(data.server);
-                else if (data.type === 'server-sync' && data.server) await handleIncomingServerSync(data.server);
-                else if (data.type === 'server-join-request' && data.host === state.currentUser.username) await handlePeerJoinServerRequest(data.serverId, friendUsername);
-                else if (data.type === 'server-message') await handleIncomingServerMessage(data);
-                else if (data.type === 'message-edit') await handleIncomingMessageEdit(data);
-                else if (data.type === 'message-delete') await handleIncomingMessageDelete(data);
-                else if (data.type === 'chat-message') await handleIncomingChatMessage(data);
+                await processIncomingPayload(data);
             });
 
             conn.on('close', () => {
@@ -1119,6 +1077,49 @@
             });
         }
 
+        async function processIncomingPayload(data) {
+            if (!state.currentUser) return;
+            const me = state.currentUser.username;
+
+            if (data.type === 'presence-ping' && data.from !== me) {
+                updateContactOnlineStatus(data.from, true);
+                if (state.localChannel) state.localChannel.postMessage({ type: 'presence-pong', from: me, to: data.from });
+                broadcastSyncState();
+            } else if (data.type === 'presence-pong' && data.to === me) {
+                updateContactOnlineStatus(data.from, true);
+            } else if (data.type === 'server-directory-ad' && data.server) {
+                state.discoveredServers[data.server.serverId] = data.server;
+                if (!document.getElementById('discover-servers-modal').classList.contains('hidden')) renderDiscoveredServers();
+            } else if (data.type === 'server-sync' && data.server) {
+                await handleIncomingServerSync(data.server);
+            } else if (data.type === 'server-join-request' && data.host === me) {
+                await handlePeerJoinServerRequest(data.serverId, data.from);
+            } else if (data.type === 'server-message') {
+                await handleIncomingServerMessage(data);
+            } else if (data.type === 'message-edit' && data.to === me) {
+                await handleIncomingMessageEdit(data);
+            } else if (data.type === 'message-delete') {
+                await handleIncomingMessageDelete(data);
+            } else if (data.type === 'chat-message' && data.to === me) {
+                await handleIncomingChatMessage(data);
+            } else if (data.type === 'friend-request' && data.to === me) {
+                await dbSaveContact(data.from);
+                await refreshContactsList();
+                showToast(`@${data.from} added you as a friend!`, 'success');
+            }
+        }
+
+        function broadcastSyncState() {
+            if (!state.currentUser) return;
+            state.servers.forEach(srv => {
+                if (srv.isPublic) {
+                    const ad = { type: 'server-directory-ad', server: srv };
+                    if (state.localChannel) state.localChannel.postMessage(ad);
+                    Object.keys(state.connections).forEach(p => sendToPeerUser(p, ad));
+                }
+            });
+        }
+
         async function handleIncomingChatMessage(data) {
             const sender = data.from;
             await dbSaveContact(sender);
@@ -1126,7 +1127,6 @@
 
             const msgRecord = {
                 id: data.id || `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                owner: state.currentUser.username,
                 chatWith: sender,
                 sender: sender,
                 contentType: data.contentType,
@@ -1155,9 +1155,7 @@
                     msg.content = data.newContent;
                     msg.edited = true;
                     store.put(msg);
-                    if ((state.activeView === 'dm' && state.activeChat === msg.sender) || state.activeView === 'server') {
-                        reloadActiveChatMessages();
-                    }
+                    reloadActiveChatMessages();
                 }
             };
         }
@@ -1349,7 +1347,7 @@
         }
 
         // ==========================================
-        // 4. MESSAGING, EDITING & MODERATION
+        // 4. MESSAGING & SERVERS
         // ==========================================
         async function sendMessage(contentType, content, fileName = null) {
             if (!content) return;
@@ -1362,7 +1360,6 @@
                 const chatKey = `srv_${server.serverId}_${state.activeChannelId}`;
                 const msgObj = {
                     id: `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                    owner: state.currentUser.username,
                     chatWith: chatKey,
                     sender: state.currentUser.username,
                     contentType,
@@ -1399,7 +1396,6 @@
 
             const msgObj = {
                 id: `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                owner: state.currentUser.username,
                 chatWith: friend,
                 sender: state.currentUser.username,
                 contentType,
@@ -1559,7 +1555,7 @@
             const isMe = msg.sender === state.currentUser.username;
             const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            let senderUser = isMe ? state.currentUser : (await dbGetUser(msg.sender) || { username: msg.sender, activeEffect: null });
+            let senderUser = isMe ? state.currentUser : (await dbGetUser(msg.sender) || { username: msg.sender, activeEffect: null, avatarUrl: null });
             let senderColor = isMe ? '#ffffff' : '#34d399';
             let nameClass = 'font-semibold text-sm cursor-pointer profile-trigger hover:underline';
             if (senderUser.activeEffect === 'fx_rainbow') nameClass += ' rainbow-text';
@@ -1578,6 +1574,14 @@
                 roleBadgeHTML += ` <span class="text-[10px] text-amber-400 font-bold px-1.5 py-0.5 bg-amber-500/10 rounded">👑 VIP</span>`;
             }
 
+            let avatarHTML = '';
+            let avatarClass = `w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 mt-0.5 cursor-pointer profile-trigger overflow-hidden bg-cover bg-center ${senderUser.activeEffect === 'fx_rainbow_border' ? 'rainbow-border' : ''}`;
+            if (senderUser.avatarUrl) {
+                avatarHTML = `<div class="${avatarClass}" style="background-image: url('${senderUser.avatarUrl}')" data-user="${msg.sender}"></div>`;
+            } else {
+                avatarHTML = `<div class="${avatarClass} ${isMe ? 'bg-discord-blurple' : 'bg-emerald-600'}" data-user="${msg.sender}">${msg.sender[0].toUpperCase()}</div>`;
+            }
+
             let bodyHTML = '';
             if (msg.contentType === 'text') bodyHTML = formatTextWithLinks(msg.content);
             else if (msg.contentType === 'gif' || msg.contentType === 'image') bodyHTML = `<div class="mt-1"><img src="${msg.content}" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl object-contain bg-discord-darkest border border-discord-darker"></div>`;
@@ -1589,9 +1593,7 @@
             const wrapper = document.createElement('div');
             wrapper.className = 'group relative flex items-start gap-3 hover:bg-discord-darker/40 -mx-2 px-2 py-1.5 rounded-lg transition';
             wrapper.innerHTML = `
-                <div class="w-10 h-10 rounded-full ${isMe ? 'bg-discord-blurple' : 'bg-emerald-600'} flex items-center justify-center text-white font-bold text-sm flex-shrink-0 mt-0.5 cursor-pointer profile-trigger" data-user="${msg.sender}">
-                    ${msg.sender[0].toUpperCase()}
-                </div>
+                ${avatarHTML}
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="${nameClass}" data-user="${msg.sender}" style="color:${senderUser.activeEffect === 'fx_rainbow' ? 'inherit' : senderColor}">${msg.sender}</span>
@@ -1617,7 +1619,7 @@
         }
 
         // ==========================================
-        // 4B. SERVERS, CHANNELS, ROLES & MOD PANEL
+        // 4B. SERVERS & ROLES
         // ==========================================
         async function createServer(name, description, isPublic) {
             const serverId = `srv-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`;
@@ -1640,34 +1642,9 @@
             await dbSaveServer(serverObj);
             await refreshServersList();
             await selectServer(serverId);
-            broadcastMyPublicServers();
+            broadcastSyncState();
             checkQuestProgress('quest_join');
             showToast(`Server "${serverObj.name}" created!`, 'success');
-        }
-
-        function broadcastMyPublicServers() {
-            if (!state.currentUser) return;
-            state.servers.forEach(srv => {
-                if (srv.isPublic) {
-                    const adPayload = { type: 'server-directory-ad', server: srv };
-                    if (state.localChannel) state.localChannel.postMessage(adPayload);
-                    Object.keys(state.connections).forEach(peerUser => sendToPeerUser(peerUser, adPayload));
-                }
-            });
-        }
-
-        function requestServerDiscovery() {
-            const reqPayload = { type: 'server-discover-request', from: state.currentUser.username };
-            if (state.localChannel) state.localChannel.postMessage(reqPayload);
-            Object.keys(state.connections).forEach(peerUser => sendToPeerUser(peerUser, reqPayload));
-            state.servers.forEach(s => { if (s.isPublic) state.discoveredServers[s.serverId] = s; });
-            renderDiscoveredServers();
-        }
-
-        function handleDiscoveredServerAd(serverMeta) {
-            if (!serverMeta || !serverMeta.serverId) return;
-            state.discoveredServers[serverMeta.serverId] = serverMeta;
-            if (!document.getElementById('discover-servers-modal').classList.contains('hidden')) renderDiscoveredServers();
         }
 
         async function joinServer(serverMeta) {
@@ -1749,7 +1726,6 @@
             const chatKey = `srv_${server.serverId}_${data.channelId}`;
             const msgRecord = {
                 id: data.id || `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                owner: state.currentUser.username,
                 chatWith: chatKey,
                 sender: data.from,
                 contentType: data.contentType,
@@ -1787,24 +1763,41 @@
             const target = username.toLowerCase();
             let user = await dbGetUser(target);
             if (!user) {
-                user = { username: target, pronouns: 'Not specified', bio: 'No profile details saved locally.', activeEffect: null };
+                user = { username: target, pronouns: 'Not specified', bio: 'No profile details saved locally.', activeEffect: null, avatarUrl: null, bannerUrl: null };
             }
 
             document.getElementById('profile-username-title').textContent = `@${user.username}`;
             document.getElementById('profile-pronouns').textContent = `Pronouns: ${user.pronouns || 'Not specified'}`;
             document.getElementById('profile-bio-display').textContent = user.bio || 'No bio provided yet.';
-            document.getElementById('profile-avatar-box').textContent = user.username[0].toUpperCase();
+
+            const avatarBox = document.getElementById('profile-avatar-box');
+            if (user.avatarUrl) {
+                avatarBox.style.backgroundImage = `url('${user.avatarUrl}')`;
+                avatarBox.textContent = '';
+            } else {
+                avatarBox.style.backgroundImage = 'none';
+                avatarBox.textContent = user.username[0].toUpperCase();
+            }
+
+            const bannerBox = document.getElementById('profile-banner-box');
+            if (user.bannerUrl) bannerBox.style.backgroundImage = `url('${user.bannerUrl}')`;
+            else if (user.activeEffect === 'fx_neon_banner') bannerBox.style.backgroundImage = 'linear-gradient(to right, #ec4899, #8b5cf6, #3b82f6)';
+            else bannerBox.style.backgroundImage = 'linear-gradient(to right, #6366f1, #3b82f6, #10b981)';
 
             const effectBadge = document.getElementById('profile-effect-badge');
             if (user.activeEffect === 'fx_sparkle') effectBadge.textContent = '✨ Sparkle Aura';
             else if (user.activeEffect === 'fx_rainbow') effectBadge.textContent = '🌈 Rainbow Gradient';
             else if (user.activeEffect === 'fx_vip') effectBadge.textContent = '👑 VIP Golden Crown';
+            else if (user.activeEffect === 'fx_neon_banner') effectBadge.textContent = '🌌 Cyber Neon Banner';
+            else if (user.activeEffect === 'fx_rainbow_border') effectBadge.textContent = '⚡ Rainbow Avatar Aura';
             else effectBadge.textContent = 'No Effect';
 
             const isSelf = user.username === state.currentUser.username;
             const editSec = document.getElementById('profile-edit-section');
             editSec.classList.toggle('hidden', !isSelf);
             if (isSelf) {
+                document.getElementById('edit-avatar-url').value = user.avatarUrl || '';
+                document.getElementById('edit-banner-url').value = user.bannerUrl || '';
                 document.getElementById('edit-pronouns-input').value = user.pronouns || '';
                 document.getElementById('edit-bio-input').value = user.bio || '';
             }
@@ -1813,11 +1806,44 @@
         }
 
         async function saveMyProfile() {
+            state.currentUser.avatarUrl = document.getElementById('edit-avatar-url').value.trim();
+            state.currentUser.bannerUrl = document.getElementById('edit-banner-url').value.trim();
             state.currentUser.pronouns = document.getElementById('edit-pronouns-input').value.trim();
             state.currentUser.bio = document.getElementById('edit-bio-input').value.trim();
+
+            const fileInput = document.getElementById('edit-avatar-file');
+            if (fileInput.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    state.currentUser.avatarUrl = e.target.result;
+                    await dbSaveUser(state.currentUser);
+                    applyUserUIChanges();
+                    showToast('Profile updated!', 'success');
+                    document.getElementById('profile-modal').classList.add('hidden');
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+                return;
+            }
+
             await dbSaveUser(state.currentUser);
+            applyUserUIChanges();
             showToast('Profile updated!', 'success');
             document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function applyUserUIChanges() {
+            if (!state.currentUser) return;
+            document.getElementById('my-username-display').textContent = state.currentUser.username;
+            const myAvatar = document.getElementById('my-avatar');
+            if (state.currentUser.avatarUrl) {
+                myAvatar.style.backgroundImage = `url('${state.currentUser.avatarUrl}')`;
+                myAvatar.style.backgroundSize = 'cover';
+                myAvatar.style.backgroundPosition = 'center';
+                myAvatar.textContent = '';
+            } else {
+                myAvatar.style.backgroundImage = 'none';
+                myAvatar.textContent = state.currentUser.username[0].toUpperCase();
+            }
         }
 
         function checkDailyQuestReset() {
@@ -1869,12 +1895,20 @@
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-discord-darkest">
                         <span class="text-xs font-bold text-amber-400">🪙 ${item.cost} Coins</span>
-                        <button class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                            active ? 'bg-discord-green text-white' : owned ? 'bg-discord-hover text-white' : 'bg-discord-blurple hover:bg-discord-blurpleHover text-white'
-                        }">${active ? 'Equipped' : owned ? 'Equip' : 'Buy'}</button>
+                        <div class="flex gap-2">
+                            <button class="preview-btn px-2.5 py-1.5 rounded-lg text-xs bg-discord-hover text-white transition">Preview</button>
+                            <button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                active ? 'bg-discord-green text-white' : owned ? 'bg-discord-hover text-white' : 'bg-discord-blurple hover:bg-discord-blurpleHover text-white'
+                            }">${active ? 'Equipped' : owned ? 'Equip' : 'Buy'}</button>
+                        </div>
                     </div>
                 `;
-                card.querySelector('button').onclick = async () => {
+                card.querySelector('.preview-btn').onclick = () => {
+                    state.currentUser.activeEffect = item.id;
+                    applyUserUIChanges();
+                    showToast(`Previewing ${item.name}`, 'info');
+                };
+                card.querySelector('.buy-btn').onclick = async () => {
                     if (!owned && !active) {
                         if ((state.currentUser.coins || 0) < item.cost) {
                             showToast('Not enough coins!', 'error');
@@ -1887,6 +1921,7 @@
                     state.currentUser.activeEffect = item.id;
                     await dbSaveUser(state.currentUser);
                     updateCoinsDisplay();
+                    applyUserUIChanges();
                     renderShopAndQuests();
                     showToast(`Equipped ${item.name}!`, 'success');
                 };
@@ -1950,21 +1985,20 @@
 
         async function loginSuccess(userObj) {
             state.currentUser = {
-                coins: 0,
+                coins: 50,
                 pronouns: '',
                 bio: '',
                 activeEffect: null,
                 unlockedEffects: [],
                 completedQuests: [],
                 dailyQuestTimestamp: Date.now(),
-                ...userObj,
-                settings: { maxMessages: 200, maxAgeHours: 0, ...(userObj.settings || {}) }
+                settings: { maxMessages: 200, maxAgeHours: 0 },
+                ...userObj
             };
             localStorage.setItem('peercord_session', userObj.username);
             await pruneOldMessages();
 
-            document.getElementById('my-username-display').textContent = userObj.username;
-            document.getElementById('my-avatar').textContent = userObj.username[0].toUpperCase();
+            applyUserUIChanges();
             updateCoinsDisplay();
 
             document.getElementById('auth-screen').classList.add('hidden');
@@ -1997,7 +2031,7 @@
             const listEl = document.getElementById('contacts-list');
             listEl.innerHTML = '';
             if (state.contacts.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-discord-muted px-2 py-4 text-center">No DMs yet.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-discord-muted px-2 py-4 text-center">No DMs yet. Click Find/Add Friend.</p>`;
                 return;
             }
 
@@ -2184,7 +2218,7 @@
             const list = Object.values(state.discoveredServers).filter(s => s.name.toLowerCase().includes(query) || (s.description || '').toLowerCase().includes(query));
 
             if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-discord-muted">No public servers found. Create one or join by ID!</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-discord-muted">No public servers discovered yet. Create one or join by ID!</div>`;
                 return;
             }
 
@@ -2355,6 +2389,8 @@
                         coins: 50,
                         pronouns: '',
                         bio: '',
+                        avatarUrl: '',
+                        bannerUrl: '',
                         activeEffect: null,
                         unlockedEffects: [],
                         completedQuests: [],
@@ -2390,6 +2426,58 @@
             document.getElementById('close-profile-modal').addEventListener('click', () => document.getElementById('profile-modal').classList.add('hidden'));
             document.getElementById('save-profile-btn').addEventListener('click', saveMyProfile);
 
+            // Add Friend / DM Modal
+            document.getElementById('open-add-friend-btn').addEventListener('click', () => document.getElementById('add-friend-modal').classList.remove('hidden'));
+            document.getElementById('close-add-friend-modal').addEventListener('click', () => document.getElementById('add-friend-modal').classList.add('hidden'));
+            document.getElementById('cancel-add-friend').addEventListener('click', () => document.getElementById('add-friend-modal').classList.add('hidden'));
+            document.getElementById('empty-add-friend-btn').addEventListener('click', () => document.getElementById('add-friend-modal').classList.remove('hidden'));
+            document.getElementById('add-friend-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const friendName = document.getElementById('friend-username-input').value.trim().toLowerCase();
+                if (!friendName || friendName === state.currentUser.username) {
+                    showToast('Invalid username.', 'error');
+                    return;
+                }
+                await dbSaveContact(friendName);
+                await refreshContactsList();
+                sendToPeerUser(friendName, { type: 'friend-request', from: state.currentUser.username, to: friendName });
+                document.getElementById('add-friend-form').reset();
+                document.getElementById('add-friend-modal').classList.add('hidden');
+                selectChat(friendName);
+                showToast(`Connected with @${friendName}!`, 'success');
+            });
+
+            // Settings & Cache clear
+            document.getElementById('open-settings-btn').addEventListener('click', () => {
+                document.getElementById('setting-max-messages').value = state.currentUser.settings?.maxMessages || 200;
+                document.getElementById('setting-max-age').value = state.currentUser.settings?.maxAgeHours || 0;
+                document.getElementById('settings-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+            document.getElementById('cancel-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                state.currentUser.settings = {
+                    maxMessages: parseInt(document.getElementById('setting-max-messages').value) || 200,
+                    maxAgeHours: parseInt(document.getElementById('setting-max-age').value) || 0
+                };
+                await dbSaveUser(state.currentUser);
+                await pruneOldMessages();
+                document.getElementById('settings-modal').classList.add('hidden');
+                showToast('Settings saved!', 'success');
+            });
+
+            document.getElementById('clear-all-data-btn').addEventListener('click', async () => {
+                if (confirm('Are you sure you want to clear all local IndexedDB cache and messages?')) {
+                    const req = indexedDB.deleteDatabase('PeerCordDB');
+                    req.onsuccess = () => {
+                        localStorage.clear();
+                        alert('All local cache cleared. Reloading app.');
+                        window.location.reload();
+                    };
+                }
+            });
+
             // Shop & Quests
             document.getElementById('open-shop-btn').addEventListener('click', () => {
                 document.getElementById('shop-modal').classList.remove('hidden');
@@ -2422,10 +2510,21 @@
 
             document.getElementById('open-discover-servers-btn').addEventListener('click', () => {
                 document.getElementById('discover-servers-modal').classList.remove('hidden');
-                requestServerDiscovery();
+                broadcastSyncState();
+                renderDiscoveredServers();
             });
             document.getElementById('close-discover-modal').addEventListener('click', () => document.getElementById('discover-servers-modal').classList.add('hidden'));
             document.getElementById('server-search-input').addEventListener('input', renderDiscoveredServers);
+            document.getElementById('join-by-id-btn').addEventListener('click', async () => {
+                const sId = document.getElementById('direct-server-id-input').value.trim();
+                const srv = state.discoveredServers[sId];
+                if (srv) {
+                    await joinServer(srv);
+                    document.getElementById('discover-servers-modal').classList.add('hidden');
+                } else {
+                    showToast('Server ID not found in local discovery cache.', 'error');
+                }
+            });
             document.getElementById('open-mod-panel-btn').addEventListener('click', openModPanel);
             document.getElementById('close-mod-panel').addEventListener('click', () => document.getElementById('mod-panel-modal').classList.add('hidden'));
 

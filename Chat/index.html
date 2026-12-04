@@ -759,6 +759,11 @@
                 updateContactOnlineStatus(data.from, true);
             } else if (data.type === 'server-directory-ad' && data.server) {
                 state.discoveredServers[data.server.serverId] = data.server;
+                let existingSrv = state.servers.find(s => s.serverId === data.server.serverId);
+                if (!existingSrv && data.server.isPublic) {
+                    await dbSaveServer(data.server);
+                    await refreshServersList();
+                }
                 if (!document.getElementById('discover-servers-modal').classList.contains('hidden')) renderDiscoveredServers();
             } else if (data.type === 'server-sync' && data.server) {
                 await handleIncomingServerSync(data.server);
@@ -853,13 +858,14 @@
             if (!state.activeChat) return;
             if (state.isLocalSandboxMode || !state.peer) { showToast('Calls require live P2P mode.', 'info'); return; }
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+                const constraints = { audio: { echoCancellation: true, noiseSuppression: true }, video: withVideo ? { width: 1280, height: 720 } : false };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
                 state.localStream = stream;
                 state.isMicMuted = false;
                 state.isCamOff = !withVideo;
                 const call = state.peer.call(PEER_PREFIX + state.activeChat, stream, { metadata: { withVideo } });
                 if (call) setupMediaCall(call, state.activeChat, withVideo);
-            } catch (e) { showToast('Media permissions required.', 'error'); }
+            } catch (e) { showToast('Media permissions required or device busy.', 'error'); }
         }
 
         function handleIncomingCall(call) {
@@ -878,7 +884,8 @@
             const caller = call.peer.replace(PEER_PREFIX, '').toLowerCase();
             const withVideo = call.metadata?.withVideo !== false;
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+                const constraints = { audio: { echoCancellation: true, noiseSuppression: true }, video: withVideo ? { width: 1280, height: 720 } : false };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
                 state.localStream = stream;
                 call.answer(stream);
                 await selectChat(caller);
@@ -904,7 +911,8 @@
             localBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg';
             localBox.innerHTML = `<video id="local-video" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video><span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You</span>`;
             grid.appendChild(localBox);
-            document.getElementById('local-video').srcObject = state.localStream;
+            const lVideo = document.getElementById('local-video');
+            if (lVideo && state.localStream) { lVideo.srcObject = state.localStream; lVideo.play().catch(() => {}); }
 
             const remoteBox = document.createElement('div');
             remoteBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg';
@@ -926,11 +934,12 @@
             grid.innerHTML = '';
 
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
                 state.localStream = stream;
                 const localBox = document.createElement('div');
                 localBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center border border-discord-hover shadow-lg';
-                localBox.innerHTML = `<div class="w-20 h-20 rounded-full bg-discord-blurple flex items-center justify-center text-white text-2xl font-bold mb-2">${state.currentUser.username[0].toUpperCase()}</div><span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You (Voice Channel)</span>`;
+                let avatarHTML = state.currentUser.avatarUrl ? `<div class="w-20 h-20 rounded-full bg-cover bg-center mb-2" style="background-image: url('${state.currentUser.avatarUrl}')"></div>` : `<div class="w-20 h-20 rounded-full bg-discord-blurple flex items-center justify-center text-white text-2xl font-bold mb-2">${state.currentUser.username[0].toUpperCase()}</div>`;
+                localBox.innerHTML = `${avatarHTML}<span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You (Voice Channel)</span>`;
                 grid.appendChild(localBox);
                 showToast('Joined voice channel!', 'success');
             } catch (e) { showToast('Microphone access required for voice channels.', 'error'); }
@@ -939,6 +948,8 @@
         function endActiveCall() {
             if (state.currentCall) { state.currentCall.close(); state.currentCall = null; }
             if (state.localStream) { state.localStream.getTracks().forEach(t => t.stop()); state.localStream = null; }
+            if (state.screenStream) { state.screenStream.getTracks().forEach(t => t.stop()); state.screenStream = null; }
+            state.isScreenSharing = false;
             state.activeVoiceChannel = null;
             document.getElementById('call-container').classList.add('hidden');
             showToast('Disconnected from call.', 'info');
@@ -953,12 +964,14 @@
                     state.isScreenSharing = true;
                     const track = screenStream.getVideoTracks()[0];
                     if (state.currentCall?.peerConnection) {
-                        const sender = state.currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                        const senders = state.currentCall.peerConnection.getSenders();
+                        const sender = senders.find(s => s.track && s.track.kind === 'video');
                         if (sender) sender.replaceTrack(track);
+                        else state.currentCall.peerConnection.addTrack(track, screenStream);
                     }
                     track.onended = () => stopScreenShare();
                     showToast('Screen sharing started', 'success');
-                } catch (e) {}
+                } catch (e) { showToast('Could not start screen sharing', 'error'); }
             } else { stopScreenShare(); }
         }
 
@@ -968,7 +981,8 @@
             if (state.screenStream) { state.screenStream.getTracks().forEach(t => t.stop()); state.screenStream = null; }
             if (state.localStream && state.currentCall?.peerConnection) {
                 const track = state.localStream.getVideoTracks()[0];
-                const sender = state.currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                const senders = state.currentCall.peerConnection.getSenders();
+                const sender = senders.find(s => s.track && s.track.kind === 'video');
                 if (sender && track) sender.replaceTrack(track);
             }
         }
@@ -1163,76 +1177,166 @@
             if (state.localChannel) state.localChannel.postMessage(payload);
             Object.keys(state.connections).forEach(p => sendToPeerUser(p, payload));
 
-            showToast('Profile updated & synced!', 'success');
+            showToast('Profile updated & synced across peers!', 'success');
             document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        async function loadBrowserAccounts() {
+            const users = await dbGetAllUsers();
+            const container = document.getElementById('browser-accounts-container');
+            const listEl = document.getElementById('browser-accounts-list');
+            if (!container || !listEl) return;
+            if (users.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            listEl.innerHTML = '';
+            users.forEach(u => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full bg-discord-darkest hover:bg-discord-hover text-white text-xs font-medium px-3 py-2 rounded-lg flex items-center justify-between transition';
+                btn.innerHTML = `<span>@${u.username}</span><span class="text-[10px] text-discord-muted">Quick Login</span>`;
+                btn.onclick = () => loginSuccess(u);
+                listEl.appendChild(btn);
+            });
         }
 
         function applyUserUIChanges() {
             if (!state.currentUser) return;
             document.getElementById('my-username-display').textContent = state.currentUser.username;
-            const myAvatar = document.getElementById('my-avatar');
+            document.getElementById('my-coins-count').textContent = state.currentUser.coins || 0;
+            const avatarBox = document.getElementById('my-avatar');
             if (state.currentUser.avatarUrl) {
-                myAvatar.style.backgroundImage = `url('${state.currentUser.avatarUrl}')`;
-                myAvatar.style.backgroundSize = 'cover';
-                myAvatar.textContent = '';
-            } else { myAvatar.style.backgroundImage = 'none'; myAvatar.textContent = state.currentUser.username[0].toUpperCase(); }
-        }
-
-        function checkQuestProgress(action) {
-            const completed = state.currentUser.completedQuests || [];
-            if (action === 'message' && !completed.includes('q1')) {
-                completed.push('q1');
-                state.currentUser.completedQuests = completed;
-                state.currentUser.coins = (state.currentUser.coins || 0) + 25;
-                dbSaveUser(state.currentUser);
-                document.getElementById('my-coins-count').textContent = state.currentUser.coins;
-                showToast('Quest complete: +25 Coins!', 'success');
+                avatarBox.style.backgroundImage = `url('${state.currentUser.avatarUrl}')`;
+                avatarBox.textContent = '';
+            } else {
+                avatarBox.style.backgroundImage = 'none';
+                avatarBox.textContent = state.currentUser.username[0].toUpperCase();
+            }
+            if (state.currentUser.activeEffect === 'fx_rainbow_border') {
+                avatarBox.classList.add('rainbow-border');
+            } else {
+                avatarBox.classList.remove('rainbow-border');
             }
         }
 
+        const FREE_SHOP_ITEMS = [
+            { id: 'fx_sparkle', name: '✨ Sparkle Aura', type: 'effect', desc: 'Glowing sparkle name aura.' },
+            { id: 'fx_rainbow', name: '🌈 Rainbow Gradient', type: 'effect', desc: 'Colorful rainbow text effect.' },
+            { id: 'fx_vip', name: '👑 VIP Golden Crown', type: 'effect', desc: 'Golden crown title badge.' },
+            { id: 'fx_neon_banner', name: '🌌 Cyber Neon Banner', type: 'banner', desc: 'Animated cyberpunk banner background.' },
+            { id: 'fx_rainbow_border', name: '⚡ Rainbow Avatar Aura', type: 'border', desc: 'Glowing animated rainbow avatar ring.' }
+        ];
+
         function renderShopAndQuests() {
-            document.getElementById('shop-coins-display').textContent = state.currentUser.coins || 0;
             const itemsContainer = document.getElementById('shop-content-items');
             itemsContainer.innerHTML = '';
-            SHOP_ITEMS.forEach(item => {
-                const owned = state.currentUser.unlockedEffects?.includes(item.id);
-                const active = state.currentUser.activeEffect === item.id;
+            
+            const nextClaim = state.currentUser.nextClaimTime || 0;
+            const now = Date.now();
+            const canClaim = now >= nextClaim;
+            const timeLeft = Math.max(0, Math.ceil((nextClaim - now) / 1000));
+
+            const claimBox = document.createElement('div');
+            claimBox.className = 'col-span-full bg-discord-darker border border-discord-darkest rounded-xl p-4 flex items-center justify-between mb-2';
+            claimBox.innerHTML = `<div><h4 class="font-bold text-white">🎁 Free Random Item Claim</h4><p class="text-xs text-discord-muted">${canClaim ? 'Ready to claim a free cosmetic item!' : `Next free claim in ${Math.floor(timeLeft / 60)}m ${timeLeft % 60}s`}</p></div><button id="claim-free-item-btn" ${canClaim ? '' : 'disabled'} class="px-4 py-2 rounded-lg text-xs font-semibold ${canClaim ? 'bg-discord-green text-white hover:opacity-90' : 'bg-discord-hover text-discord-muted cursor-not-allowed'}">${canClaim ? 'Claim Item!' : 'Cooldown'}</button>`;
+            itemsContainer.appendChild(claimBox);
+
+            if (canClaim) {
+                claimBox.querySelector('#claim-free-item-btn').onclick = async () => {
+                    const unowned = FREE_SHOP_ITEMS.filter(i => !(state.currentUser.unlockedEffects || []).includes(i.id));
+                    const randomItem = unowned.length > 0 ? unowned[Math.floor(Math.random() * unowned.length)] : FREE_SHOP_ITEMS[Math.floor(Math.random() * FREE_SHOP_ITEMS.length)];
+                    if (!state.currentUser.unlockedEffects) state.currentUser.unlockedEffects = [];
+                    if (!state.currentUser.unlockedEffects.includes(randomItem.id)) state.currentUser.unlockedEffects.push(randomItem.id);
+                    state.currentUser.nextClaimTime = Date.now() + 5 * 60 * 1000;
+                    await dbSaveUser(state.currentUser);
+                    renderShopAndQuests();
+                    showToast(`You unlocked ${randomItem.name}!`, 'success');
+                };
+            }
+
+            FREE_SHOP_ITEMS.forEach(item => {
+                const unlocked = (state.currentUser.unlockedEffects || []).includes(item.id);
+                const active = state.currentUser.activeEffect === item.id || state.currentUser.activeBanner === item.id || state.currentUser.activeBorder === item.id;
                 const card = document.createElement('div');
                 card.className = 'bg-discord-darker border border-discord-darkest rounded-xl p-4 flex flex-col justify-between gap-3';
-                card.innerHTML = `<div><h4 class="font-bold text-white mb-1">${item.name}</h4><p class="text-xs text-discord-muted">${item.desc}</p></div><div class="flex items-center justify-between pt-2 border-t border-discord-darkest"><span class="text-xs font-bold text-amber-400">🪙 ${item.cost}</span><button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${active ? 'bg-discord-green text-white' : owned ? 'bg-discord-hover text-white' : 'bg-discord-blurple text-white'}">${active ? 'Equipped' : owned ? 'Equip' : 'Buy'}</button></div>`;
-                card.querySelector('.buy-btn').onclick = async () => {
-                    if (!owned && !active) {
-                        if ((state.currentUser.coins || 0) < item.cost) { showToast('Not enough coins!', 'error'); return; }
-                        state.currentUser.coins -= item.cost;
-                        if (!state.currentUser.unlockedEffects) state.currentUser.unlockedEffects = [];
-                        state.currentUser.unlockedEffects.push(item.id);
-                    }
-                    state.currentUser.activeEffect = item.id;
-                    await dbSaveUser(state.currentUser);
-                    applyUserUIChanges();
-                    renderShopAndQuests();
-                    showToast(`Equipped ${item.name}`, 'success');
-                };
+                card.innerHTML = `<div><h4 class="font-bold text-white mb-1">${item.name}</h4><p class="text-xs text-discord-muted">${item.desc}</p></div><div class="flex items-center justify-between pt-2 border-t border-discord-darkest"><span class="text-xs font-bold text-discord-green">${unlocked ? 'Unlocked' : 'Locked'}</span><button class="equip-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${active ? 'bg-discord-green text-white' : unlocked ? 'bg-discord-blurple text-white' : 'bg-discord-hover text-discord-muted cursor-not-allowed'}" ${unlocked ? '' : 'disabled'}>${active ? 'Equipped' : 'Equip'}</button></div>`;
+                if (unlocked) {
+                    card.querySelector('.equip-btn').onclick = async () => {
+                        if (item.type === 'effect') state.currentUser.activeEffect = item.id;
+                        else if (item.type === 'banner') state.currentUser.bannerUrl = 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif';
+                        else if (item.type === 'border') state.currentUser.activeEffect = 'fx_rainbow_border';
+                        await dbSaveUser(state.currentUser);
+                        applyUserUIChanges();
+                        renderShopAndQuests();
+                        
+                        const payload = { type: 'profile-update', user: state.currentUser };
+                        if (state.localChannel) state.localChannel.postMessage(payload);
+                        Object.keys(state.connections).forEach(p => sendToPeerUser(p, payload));
+
+                        showToast(`Equipped ${item.name}`, 'success');
+                    };
+                }
                 itemsContainer.appendChild(card);
             });
         }
 
-        // BROWSER & NAVIGATION
-        async function loadBrowserAccounts() {
-            const users = await dbGetAllUsers();
-            const container = document.getElementById('browser-accounts-container');
-            const listEl = document.getElementById('browser-accounts-list');
-            listEl.innerHTML = '';
-            if (users.length === 0) { container.classList.add('hidden'); return; }
-            container.classList.remove('hidden');
-            users.forEach(u => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'w-full flex items-center justify-between bg-discord-darkest hover:bg-discord-dark px-3 py-2 rounded-lg text-xs text-white transition';
-                btn.innerHTML = `<span class="font-semibold">@${u.username}</span><span class="text-discord-muted text-[10px]">Quick Login</span>`;
-                btn.onclick = () => loginSuccess(u);
-                listEl.appendChild(btn);
-            });
+        async function saveMyProfile() {
+            state.currentUser.avatarUrl = document.getElementById('edit-avatar-url').value.trim();
+            state.currentUser.bannerUrl = document.getElementById('edit-banner-url').value.trim();
+            state.currentUser.pronouns = document.getElementById('edit-pronouns-input').value.trim();
+            state.currentUser.bio = document.getElementById('edit-bio-input').value.trim();
+            await dbSaveUser(state.currentUser);
+            applyUserUIChanges();
+            
+            const payload = { type: 'profile-update', user: state.currentUser };
+            if (state.localChannel) state.localChannel.postMessage(payload);
+            Object.keys(state.connections).forEach(p => sendToPeerUser(p, payload));
+
+            showToast('Profile updated & synced across peers!', 'success');
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        async function appendMessageToUI(msg, serverContext = null) {
+            const container = document.getElementById('messages-container');
+            const isMe = msg.sender === state.currentUser.username;
+            const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            let senderUser = isMe ? state.currentUser : (await dbGetUser(msg.sender) || { username: msg.sender, activeEffect: null, avatarUrl: null });
+            
+            let nameClass = 'font-semibold text-sm cursor-pointer profile-trigger hover:underline';
+            if (senderUser.activeEffect === 'fx_rainbow') nameClass += ' rainbow-text';
+            else if (senderUser.activeEffect === 'fx_sparkle') nameClass += ' animate-sparkle';
+
+            let avatarHTML = '';
+            let avatarClass = `w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 mt-0.5 cursor-pointer profile-trigger overflow-hidden bg-cover bg-center ${senderUser.activeEffect === 'fx_rainbow_border' ? 'rainbow-border' : ''}`;
+            if (senderUser.avatarUrl) avatarHTML = `<div class="${avatarClass}" style="background-image: url('${senderUser.avatarUrl}')" data-user="${msg.sender}"></div>`;
+            else avatarHTML = `<div class="${avatarClass} ${isMe ? 'bg-discord-blurple' : 'bg-emerald-600'}" data-user="${msg.sender}">${msg.sender[0].toUpperCase()}</div>`;
+
+            let bodyHTML = '';
+            if (msg.contentType === 'text') bodyHTML = formatTextWithLinks(msg.content);
+            else if (msg.contentType === 'gif' || msg.contentType === 'image') bodyHTML = `<div class="mt-1"><img src="${msg.content}" class="max-w-xs rounded-xl bg-discord-darkest border border-discord-darker"></div>`;
+            else if (msg.contentType === 'video') bodyHTML = `<div class="mt-1"><video src="${msg.content}" controls playsinline preload="metadata" class="max-w-xs rounded-xl bg-black border border-discord-darker"></video></div>`;
+            else bodyHTML = `<a href="${msg.content}" download class="mt-1 inline-flex items-center gap-3 bg-discord-darker px-4 py-3 rounded-xl"><i class="fa-solid fa-file text-discord-blurple"></i><span>${msg.fileName || 'File'}</span></a>`;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'group relative flex items-start gap-3 hover:bg-discord-darker/40 -mx-2 px-2 py-1.5 rounded-lg transition';
+            wrapper.innerHTML = `
+                ${avatarHTML}
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2"><span class="${nameClass}" data-user="${msg.sender}">${msg.sender}</span><span class="text-[11px] text-discord-muted">${timeStr} ${msg.edited ? '(edited)' : ''}</span></div>
+                    ${bodyHTML}
+                </div>
+                <div class="hidden group-hover:flex items-center gap-1 absolute right-2 top-2 bg-discord-darker border border-discord-darkest rounded-lg px-2 py-1 shadow">
+                    ${isMe ? '<button class="edit-msg-btn text-discord-muted hover:text-white text-xs px-1"><i class="fa-solid fa-pen"></i></button>' : ''}
+                    <button class="delete-msg-btn text-discord-muted hover:text-discord-red text-xs px-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `;
+            wrapper.querySelectorAll('.profile-trigger').forEach(el => el.onclick = () => openUserProfileModal(el.getAttribute('data-user')));
+            if (wrapper.querySelector('.edit-msg-btn')) wrapper.querySelector('.edit-msg-btn').onclick = () => editMessagePrompt(msg);
+            wrapper.querySelector('.delete-msg-btn').onclick = () => deleteMessageAction(msg);
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
         }
 
         async function loginSuccess(userObj) {

@@ -12,11 +12,11 @@
                 extend: {
                     colors: {
                         peerdark: {
-                            900: '#0f1015',
-                            800: '#181920',
-                            700: '#202225',
-                            600: '#2f3136',
-                            500: '#40444b',
+                            900: '#0b0c10',
+                            800: '#111318',
+                            700: '#181a20',
+                            600: '#21242d',
+                            500: '#2d313d',
                         },
                         peerindigo: {
                             500: '#5865f2',
@@ -31,90 +31,82 @@
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Custom Dark Scrollbars */
+        /* Custom dark scrollbar matching exact theme */
         ::-webkit-scrollbar {
-            width: 10px;
+            width: 8px;
+            height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #202225;
+            background: #0b0c10;
         }
         ::-webkit-scrollbar-thumb {
-            background: #5865f2;
-            border-radius: 5px;
+            background: #21242d;
+            border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #4752c4;
+            background: #2d313d;
         }
-
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f1015;
-            color: #dcddde;
+            background-color: #0b0c10;
+            color: #d1d5db;
             overflow-x: hidden;
-            scrollbar-color: #5865f2 #202225;
             scrollbar-width: thin;
+            scrollbar-color: #21242d #0b0c10;
         }
-
         .hero-glow {
-            background: radial-gradient(circle at 50% 25%, rgba(88, 101, 242, 0.22) 0%, rgba(15, 16, 21, 0) 70%);
+            background: radial-gradient(circle at 50% 15%, rgba(88, 101, 242, 0.12) 0%, rgba(11, 12, 16, 0) 65%);
         }
-
         .glow-btn {
-            box-shadow: 0 4px 25px rgba(88, 101, 242, 0.4);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(88, 101, 242, 0.3);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
         .glow-btn:hover {
-            box-shadow: 0 8px 30px rgba(88, 101, 242, 0.6);
+            box-shadow: 0 6px 25px rgba(88, 101, 242, 0.45);
             transform: translateY(-2px);
         }
-
         .app-window-shadow {
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
-
-        /* Floating background stars/particles animation */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-15px) rotate(3deg); }
+        /* Subtle entrance animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .floating-element {
-            animation: floatSlow 6s ease-in-out infinite;
+        .animate-fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     </style>
 </head>
-<body class="bg-[#0f1015] text-slate-200 selection:bg-[#5865f2] selection:text-white">
+<body class="bg-[#0b0c10] text-gray-300 selection:bg-[#5865f2] selection:text-white">
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-50 bg-[#0f1015]/85 backdrop-blur-xl border-b border-[#202225]">
+    <header class="sticky top-0 z-50 bg-[#0b0c10]/85 backdrop-blur-xl border-b border-gray-800/60">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <!-- Brand Logo -->
-            <a href="#home" class="flex items-center gap-3 group">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#5865f2] to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                    <i class="fa-solid fa-share-nodes text-white text-lg"></i>
+            <a href="#home" class="flex items-center gap-3.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#5865f2] to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
+                    <i class="fa-solid fa-share-nodes text-white text-base"></i>
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-xl font-extrabold tracking-tight text-white leading-tight">Peercord</span>
-                    <span class="text-[10px] text-emerald-400 font-mono tracking-widest uppercase">P2P Browser Edition</span>
-                </div>
+                <span class="text-xl font-bold tracking-tight text-white">Peercord</span>
             </a>
 
-            <!-- Navigation Tabs / Links -->
-            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-                <a href="#home" class="hover:text-white transition-colors">Home</a>
-                <a href="#features" class="hover:text-white transition-colors">Features</a>
-                <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
-                <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="hover:text-white transition-colors flex items-center gap-1.5">
+            <!-- Navigation Tabs -->
+            <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-gray-400">
+                <a href="#home" class="hover:text-white transition-colors duration-150">Home</a>
+                <a href="#features" class="hover:text-white transition-colors duration-150">Features</a>
+                <a href="#how-it-works" class="hover:text-white transition-colors duration-150">How It Works</a>
+                <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="hover:text-white transition-colors duration-150 flex items-center gap-2">
                     <i class="fa-brands fa-github text-base"></i> GitHub
                 </a>
             </nav>
 
             <!-- Action Button -->
             <div class="flex items-center gap-3">
-                <a href="Chat" class="bg-white hover:bg-slate-100 text-[#0f1015] font-bold px-6 py-3 rounded-full text-sm transition-all shadow-md hover:shadow-xl active:scale-95 flex items-center gap-2">
+                <a href="Chat/index.html" class="bg-white hover:bg-gray-100 text-[#0b0c10] font-semibold px-5 py-2.5 rounded-xl text-sm transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 flex items-center gap-2">
                     <span>Open Chat</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </a>
@@ -122,145 +114,133 @@
         </div>
     </header>
 
-    <!-- SECTION 1: Hero Section -->
-    <section id="home" class="relative hero-glow pt-24 pb-32 px-6">
-        <!-- Decorative glowing orbs in background -->
-        <div class="absolute top-12 left-1/4 w-72 h-72 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-40 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+    <!-- Hero Section / Home Tab -->
+    <section id="home" class="relative hero-glow pt-16 pb-28 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             <!-- Hero Text -->
-            <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
-                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#5865f2]/10 border border-[#5865f2]/30 text-[#7983f5] text-xs font-semibold tracking-wide">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Powered by PeerJS & WebRTC Protocol
+            <div class="lg:col-span-6 space-y-6 text-center lg:text-left animate-fade-in">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#5865f2]/10 border border-[#5865f2]/25 text-[#7983f5] text-xs font-semibold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Powered by PeerJS & WebRTC
                 </div>
-                
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.08]">
-                    GROUP CHAT <br/>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7983f5] via-indigo-300 to-emerald-400">THAT'S ALL P2P & FREE</span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+                    Direct browser chat. <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7983f5] via-indigo-200 to-emerald-400">No servers needed.</span>
                 </h1>
-                
-                <p class="text-slate-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
-                    Peercord replicates the sleek, familiar dark-mode layout of modern chat apps right in your browser. No central servers, no forced accounts—just pure peer-to-peer connection.
+                <p class="text-gray-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
+                    Peercord brings the familiar, polished layout of modern chat apps straight to your web browser—connecting you directly peer-to-peer over WebRTC.
                 </p>
-                
-                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-                    <a href="Chat" class="w-full sm:w-auto bg-[#5865f2] hover:bg-[#4752c4] text-white font-bold px-8 py-4 rounded-full glow-btn flex items-center justify-center gap-3 text-base">
-                        <i class="fa-solid fa-comments text-lg"></i>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-3">
+                    <a href="Chat/index.html" class="w-full sm:w-auto bg-[#5865f2] hover:bg-[#4752c4] text-white font-semibold px-8 py-3.5 rounded-xl glow-btn flex items-center justify-center gap-3 text-base">
+                        <i class="fa-solid fa-comments"></i>
                         <span>Launch Peercord</span>
                     </a>
-                    <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="w-full sm:w-auto bg-[#202225] hover:bg-[#2f3136] text-white font-bold px-8 py-4 rounded-full border border-white/10 transition-all flex items-center justify-center gap-2.5 text-base">
-                        <i class="fa-brands fa-github text-slate-300 text-lg"></i>
-                        <span>View on GitHub</span>
+                    <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="w-full sm:w-auto bg-[#181a20] hover:bg-[#21242d] text-white font-semibold px-8 py-3.5 rounded-xl border border-gray-800 transition-all duration-200 flex items-center justify-center gap-2 text-base">
+                        <i class="fa-brands fa-github text-gray-300"></i>
+                        <span>View Repository</span>
                     </a>
                 </div>
             </div>
 
             <!-- UI Mockup Matching Peercord Screenshot -->
-            <div class="lg:col-span-6 flex justify-center floating-element">
-                <div class="w-full max-w-lg bg-[#202225] rounded-2xl app-window-shadow overflow-hidden border border-[#2f3136]">
+            <div class="lg:col-span-6 flex justify-center animate-fade-in" style="animation-delay: 0.15s;">
+                <div class="w-full max-w-lg bg-[#181a20] rounded-2xl app-window-shadow overflow-hidden border border-gray-800/80">
                     
-                    <!-- App Window Titlebar -->
-                    <div class="bg-[#181920] px-4 py-3 flex items-center justify-between border-b border-[#2f3136]">
+                    <!-- App Titlebar Header -->
+                    <div class="bg-[#111318] px-4 py-3 flex items-center justify-between border-b border-gray-800">
                         <div class="flex items-center gap-2">
                             <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
                             <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
                             <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
                         </div>
-                        <div class="text-xs font-mono text-slate-400 font-medium">Peercord Browser Client</div>
-                        <div class="text-xs text-emerald-400 flex items-center gap-1.5 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> P2P Online
+                        <div class="text-xs font-mono text-gray-400">Peercord Browser Client</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> P2P Online
                         </div>
                     </div>
 
-                    <!-- App Interface Layout -->
-                    <div class="flex h-[340px] bg-[#2f3136]">
-                        <!-- Left Server Bar -->
-                        <div class="w-16 bg-[#202225] flex flex-col items-center py-4 gap-3 border-r border-[#202225]">
-                            <div class="w-11 h-11 rounded-2xl bg-[#5865f2] flex items-center justify-center text-white font-bold shadow-md">
+                    <!-- App Interface Grid Mockup -->
+                    <div class="flex h-[310px] bg-[#21242d]">
+                        <!-- Left Server Bar / Sidebar -->
+                        <div class="w-16 bg-[#181a20] flex flex-col items-center py-3 gap-3 border-r border-gray-800">
+                            <div class="w-10 h-10 rounded-2xl bg-[#5865f2] flex items-center justify-center text-white font-bold text-sm shadow-md">
                                 <i class="fa-solid fa-share-nodes"></i>
                             </div>
-                            <div class="w-8 h-[2px] bg-[#36393f] rounded-full my-1"></div>
-                            <div class="w-10 h-10 rounded-3xl bg-[#36393f] hover:rounded-xl hover:bg-[#5865f2] transition-all flex items-center justify-center text-slate-300 hover:text-white font-bold cursor-pointer text-xs">
+                            <div class="w-8 h-[2px] bg-[#2d313d] rounded-full"></div>
+                            <div class="w-10 h-10 rounded-3xl bg-[#2d313d] hover:rounded-2xl hover:bg-[#5865f2] transition-all flex items-center justify-center text-gray-300 hover:text-white font-bold cursor-pointer text-xs">
                                 S(
                             </div>
-                            <div class="w-10 h-10 rounded-2xl bg-[#5865f2] flex items-center justify-center text-white font-bold cursor-pointer text-xs shadow">
+                            <div class="w-10 h-10 rounded-3xl bg-[#5865f2] rounded-2xl flex items-center justify-center text-white font-bold cursor-pointer text-xs">
                                 T
-                            </div>
-                            <div class="w-10 h-10 rounded-3xl bg-[#36393f] hover:rounded-xl hover:bg-emerald-500 transition-all flex items-center justify-center text-slate-300 hover:text-white font-bold cursor-pointer text-sm">
-                                <i class="fa-solid fa-plus text-xs"></i>
                             </div>
                         </div>
 
-                        <!-- Direct Messages Panel -->
-                        <div class="w-48 bg-[#2f3136] border-r border-[#202225] flex flex-col p-3.5 hidden sm:flex">
-                            <div class="bg-[#202225] text-xs text-slate-400 px-3 py-2 rounded-md mb-3 flex items-center justify-between border border-[#2f3136]">
+                        <!-- Direct Messages List Panel -->
+                        <div class="w-44 bg-[#21242d] border-r border-gray-800 flex flex-col p-3 hidden sm:flex">
+                            <div class="bg-[#181a20] text-xs text-gray-400 px-3 py-2 rounded-lg mb-3 flex items-center justify-between border border-gray-800">
                                 <span>Find or start a DM</span>
                                 <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
                             </div>
-                            <div class="text-[10px] font-bold text-slate-400 tracking-wider mb-2 px-1 uppercase flex justify-between items-center">
+                            <div class="text-[10px] font-bold text-gray-400 tracking-wider mb-2 px-1 uppercase flex justify-between items-center">
                                 <span>Direct Messages</span>
                                 <span class="text-emerald-400 font-normal">● P2P</span>
                             </div>
-                            <div class="bg-[#393c43] p-2.5 rounded-xl flex items-center gap-2.5 cursor-pointer shadow-sm">
-                                <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-xs font-bold text-white relative flex-shrink-0">
+                            <div class="bg-[#2d313d]/80 p-2 rounded-lg flex items-center gap-2.5 cursor-pointer">
+                                <div class="w-7 h-7 rounded-full bg-emerald-600 flex items-center justify-center text-xs font-bold text-white relative">
                                     t
-                                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5 border-2 border-[#393c43]"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5 border-2 border-[#21242d]"></div>
                                 </div>
                                 <div class="overflow-hidden">
-                                    <div class="text-xs font-semibold text-white truncate">test</div>
-                                    <div class="text-[10px] text-emerald-400 truncate">Online (P2P)</div>
+                                    <div class="text-xs font-medium text-white truncate">test</div>
+                                    <div class="text-[10px] text-gray-400 truncate">Online (P2P)</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Chat Area -->
-                        <div class="flex-1 bg-[#36393f] flex flex-col justify-between">
+                        <!-- Chat Conversation Pane -->
+                        <div class="flex-1 bg-[#252833] flex flex-col justify-between">
                             <!-- Chat Header -->
-                            <div class="h-13 border-b border-[#202225] px-4 flex items-center justify-between bg-[#36393f]/80 backdrop-blur">
+                            <div class="h-12 border-b border-gray-800 px-4 flex items-center justify-between bg-[#21242d]/50">
                                 <div class="text-xs font-bold text-white flex items-center gap-2">
-                                    <span class="text-slate-400 font-normal">@</span> test
-                                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-medium">Online</span>
+                                    <span class="text-gray-400">@</span> test
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-medium">Online</span>
                                 </div>
-                                <div class="flex items-center gap-3.5 text-slate-300 text-xs">
-                                    <i class="fa-solid fa-phone hover:text-white cursor-pointer"></i>
-                                    <i class="fa-solid fa-video hover:text-white cursor-pointer"></i>
+                                <div class="flex items-center gap-3 text-gray-400 text-xs">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <i class="fa-solid fa-video"></i>
                                 </div>
                             </div>
-
-                            <!-- Chat Messages -->
-                            <div class="p-4 space-y-3.5 overflow-hidden text-xs">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white flex-shrink-0">T</div>
+                            <!-- Chat Messages Stream -->
+                            <div class="p-4 space-y-3 overflow-hidden text-xs">
+                                <div class="flex items-start gap-2.5">
+                                    <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white flex-shrink-0 shadow-sm">T</div>
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <span class="font-semibold text-white">test2</span>
-                                            <span class="text-[9px] text-slate-400 font-mono">05:00 PM</span>
+                                            <span class="text-[9px] text-gray-400">05:00 PM</span>
                                         </div>
-                                        <p class="text-slate-200 mt-0.5">hi!</p>
+                                        <p class="text-gray-300 mt-0.5">hi!</p>
                                     </div>
                                 </div>
-                                <div class="flex items-start gap-3">
-                                    <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white flex-shrink-0">T</div>
+                                <div class="flex items-start gap-2.5">
+                                    <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white flex-shrink-0 shadow-sm">T</div>
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <span class="font-semibold text-white">test2</span>
-                                            <span class="text-[9px] text-slate-400 font-mono">05:01 PM</span>
+                                            <span class="text-[9px] text-gray-400">05:01 PM</span>
                                         </div>
-                                        <p class="text-slate-200 mt-0.5">looking good buddy</p>
+                                        <p class="text-gray-300 mt-0.5">looking good buddy</p>
                                     </div>
                                 </div>
                             </div>
-
                             <!-- Message Input Bar -->
-                            <div class="p-3 bg-[#36393f]">
-                                <div class="bg-[#40444b] rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs text-slate-400 border border-[#2f3136]">
-                                    <span class="text-slate-300">Message @test</span>
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="px-2 py-1 bg-[#4f545c] rounded text-[10px] font-bold text-slate-200">GIF</span>
-                                        <i class="fa-solid fa-paper-plane text-[#5865f2] cursor-pointer text-sm"></i>
+                            <div class="p-3">
+                                <div class="bg-[#2d313d] rounded-lg px-3 py-2 flex items-center justify-between text-xs text-gray-400 border border-gray-700/50">
+                                    <span>Message @test</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 bg-[#363a48] rounded text-[10px] text-gray-200">GIF</span>
+                                        <i class="fa-solid fa-paper-plane text-[#5865f2]"></i>
                                     </div>
                                 </div>
                             </div>
@@ -273,106 +253,87 @@
         </div>
     </section>
 
-    <!-- SECTION 2: Features Section -->
-    <section id="features" class="py-28 px-6 bg-[#14161f] border-t border-b border-[#202225]">
+    <!-- Features Section -->
+    <section id="features" class="py-24 px-6 bg-[#0f1117] border-t border-b border-gray-800/60">
         <div class="max-w-7xl mx-auto">
-            <div class="text-center max-w-2xl mx-auto space-y-3 mb-20">
-                <span class="text-xs font-bold uppercase tracking-widest text-[#7983f5] bg-[#5865f2]/10 px-3 py-1 rounded-full border border-[#5865f2]/20">Core Capabilities</span>
-                <h2 class="text-3xl sm:text-4xl font-black text-white">Engineered for browser privacy & speed</h2>
-                <p class="text-slate-400 text-base">Everything you need for seamless communication without traditional cloud server bills or privacy risks.</p>
+            <div class="text-center max-w-xl mx-auto space-y-3 mb-16">
+                <h2 class="text-xs font-bold uppercase tracking-widest text-[#7983f5]">Capabilities</h2>
+                <h3 class="text-3xl font-extrabold text-white">Built for browser-based connection</h3>
+                <p class="text-gray-400 text-sm">Everything you need for seamless communication right inside your tab.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Feature 1 -->
-                <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] hover:border-[#5865f2]/60 transition-all group duration-300 hover:-translate-y-1">
-                    <div class="w-14 h-14 rounded-2xl bg-[#5865f2]/15 text-[#7983f5] flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-network-wired"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">P2P Decentralization</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Direct device-to-device communication established securely through WebRTC mesh networks.</p>
-                </div>
-
-                <!-- Feature 2 -->
-                <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] hover:border-[#5865f2]/60 transition-all group duration-300 hover:-translate-y-1">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature Box 1 -->
+                <div class="bg-[#14161f] p-8 rounded-2xl border border-gray-800/80 hover:border-[#5865f2]/50 transition-all duration-300 group shadow-lg">
+                    <div class="w-12 h-12 rounded-xl bg-[#5865f2]/10 text-[#7983f5] flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform duration-200">
                         <i class="fa-solid fa-bolt"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Zero Install Required</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Runs entirely in your web browser tab with instant connection setup and zero downloads needed.</p>
+                    <h4 class="text-lg font-bold text-white mb-2">Direct P2P Connections</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">Connect device-to-device securely through PeerJS signaling without relying on a central message hub.</p>
                 </div>
 
-                <!-- Feature 3 -->
-                <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] hover:border-[#5865f2]/60 transition-all group duration-300 hover:-translate-y-1">
-                    <div class="w-14 h-14 rounded-2xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-video"></i>
+                <!-- Feature Box 2 -->
+                <div class="bg-[#14161f] p-8 rounded-2xl border border-gray-800/80 hover:border-[#5865f2]/50 transition-all duration-300 group shadow-lg">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fa-solid fa-shield-halved"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Voice & Video Calls</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">High-definition audio and video streaming directly between peers with ultra-low latency.</p>
+                    <h4 class="text-lg font-bold text-white mb-2">No Cloud Storage</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">Your messages travel straight between users with no database logs kept on remote servers.</p>
                 </div>
 
-                <!-- Feature 4 -->
-                <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] hover:border-[#5865f2]/60 transition-all group duration-300 hover:-translate-y-1">
-                    <div class="w-14 h-14 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-face-smile"></i>
+                <!-- Feature Box 3 -->
+                <div class="bg-[#14161f] p-8 rounded-2xl border border-gray-800/80 hover:border-[#5865f2]/50 transition-all duration-300 group shadow-lg">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fa-solid fa-window-maximize"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Rich GIFs & Messaging</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Send media attachments, emojis, and GIFs in a polished chat interface inspired by Discord.</p>
+                    <h4 class="text-lg font-bold text-white mb-2">Familiar Chat Interface</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">Designed with dark-mode styling, server sidebars, channel lists, and rich media support.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 3: How It Works Section -->
-    <section id="how-it-works" class="py-28 px-6 max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto space-y-3 mb-20">
-            <span class="text-xs font-bold uppercase tracking-widest text-[#7983f5] bg-[#5865f2]/10 px-3 py-1 rounded-full border border-[#5865f2]/20">Workflow</span>
-            <h2 class="text-3xl sm:text-4xl font-black text-white">How Peercord Operates</h2>
-            <p class="text-slate-400 text-base">Get connected and chatting with your friends in three straightforward steps.</p>
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-24 px-6 max-w-5xl mx-auto">
+        <div class="text-center max-w-xl mx-auto space-y-3 mb-16">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-[#7983f5]">Architecture</h2>
+            <h3 class="text-3xl font-extrabold text-white">How Peercord Operates</h3>
+            <p class="text-gray-400 text-sm">Get connected with peers in three straightforward steps.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Step 1 -->
-            <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 text-7xl font-black text-white/5 select-none pointer-events-none group-hover:text-[#5865f2]/10 transition-colors">01</div>
-                <div class="w-12 h-12 rounded-xl bg-[#5865f2] text-white font-black flex items-center justify-center text-lg mb-6 shadow-lg shadow-indigo-500/30">1</div>
-                <h3 class="text-xl font-bold text-white mb-3">Open the Chat Client</h3>
-                <p class="text-slate-400 text-sm leading-relaxed">Launch Peercord directly in your browser. Your browser instantly generates a secure, unique Peer ID.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-[#14161f] p-7 rounded-2xl border border-gray-800/80 relative shadow-lg hover:border-gray-700 transition-colors">
+                <div class="text-4xl font-extrabold text-[#5865f2]/20 mb-3">01</div>
+                <h4 class="font-bold text-white mb-1.5">Open Client</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">Launch Peercord directly in your browser. A unique peer ID is generated instantly.</p>
             </div>
-
-            <!-- Step 2 -->
-            <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 text-7xl font-black text-white/5 select-none pointer-events-none group-hover:text-[#5865f2]/10 transition-colors">02</div>
-                <div class="w-12 h-12 rounded-xl bg-[#5865f2] text-white font-black flex items-center justify-center text-lg mb-6 shadow-lg shadow-indigo-500/30">2</div>
-                <h3 class="text-xl font-bold text-white mb-3">Exchange Peer ID or Link</h3>
-                <p class="text-slate-400 text-sm leading-relaxed">Share your connection string or invite link with friends through any channel you prefer.</p>
+            <div class="bg-[#14161f] p-7 rounded-2xl border border-gray-800/80 relative shadow-lg hover:border-gray-700 transition-colors">
+                <div class="text-4xl font-extrabold text-[#5865f2]/20 mb-3">02</div>
+                <h4 class="font-bold text-white mb-1.5">Exchange ID</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">Share your connection code or connect directly to a friend's peer address.</p>
             </div>
-
-            <!-- Step 3 -->
-            <div class="bg-[#181920] p-8 rounded-2xl border border-[#202225] relative overflow-hidden group">
-                <div class="absolute -right-4 -bottom-4 text-7xl font-black text-white/5 select-none pointer-events-none group-hover:text-[#5865f2]/10 transition-colors">03</div>
-                <div class="w-12 h-12 rounded-xl bg-[#5865f2] text-white font-black flex items-center justify-center text-lg mb-6 shadow-lg shadow-indigo-500/30">3</div>
-                <h3 class="text-xl font-bold text-white mb-3">Talk Directly</h3>
-                <p class="text-slate-400 text-sm leading-relaxed">Exchange text, files, and initiate voice or video calls in a fully decentralized P2P conversation.</p>
+            <div class="bg-[#14161f] p-7 rounded-2xl border border-gray-800/80 relative shadow-lg hover:border-gray-700 transition-colors">
+                <div class="text-4xl font-extrabold text-[#5865f2]/20 mb-3">03</div>
+                <h4 class="font-bold text-white mb-1.5">Chat Securely</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">Exchange text, media, and engage in real-time P2P browser conversation.</p>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 4: Footer -->
-    <footer class="border-t border-[#202225] py-12 px-6 bg-[#0a0b0f] text-slate-400 text-sm">
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/80 py-12 px-6 bg-[#07080a] text-gray-400 text-sm">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#5865f2] to-emerald-400 flex items-center justify-center text-white text-base">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#5865f2] to-emerald-400 flex items-center justify-center text-white text-sm">
                     <i class="fa-solid fa-share-nodes"></i>
                 </div>
-                <span class="font-bold text-white tracking-wider text-base">Peercord</span>
+                <span class="font-bold text-white tracking-wider">Peercord</span>
             </div>
-            
-            <p class="text-xs text-slate-500 text-center">Open-source decentralized peer-to-peer browser chat. Built with PeerJS & WebRTC.</p>
-            
+            <p class="text-xs text-gray-500">Open source direct peer-to-peer browser chat.</p>
             <div class="flex items-center gap-6">
-                <a href="Chat" class="hover:text-white transition-colors text-xs font-semibold">Open Chat</a>
-                <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold">
-                    <i class="fa-brands fa-github text-base"></i> GitHub Repository
+                <a href="Chat/index.html" class="hover:text-white transition-colors">Open Chat</a>
+                <a href="https://github.com/aeea6-cpu2/peerord" target="_blank" class="hover:text-white transition-colors flex items-center gap-1">
+                    <i class="fa-brands fa-github"></i> Repository
                 </a>
             </div>
         </div>

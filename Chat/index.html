@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PeerCord - Serverless P2P Chat & Call</title>
+    <title>PeerCord - Serverless P2P Chat, Voice & Communities</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- PeerJS -->
@@ -18,9 +18,7 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         discord: {
                             dark: '#313338',
@@ -60,7 +58,9 @@
             100% { border-color: #ef4444; }
         }
         .rainbow-border { animation: rainbowBorder 4s infinite linear; border-width: 3px; }
-        .sparkle-border { box-shadow: 0 0 15px rgba(88, 101, 242, 0.6); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #2b2d31; }
+        ::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 4px; }
     </style>
 </head>
 <body class="bg-discord-dark text-discord-text font-sans antialiased h-screen w-screen overflow-hidden select-none">
@@ -69,12 +69,11 @@
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ========================================== -->
-    <!-- AUTHENTICATION SCREEN (LOGIN / REGISTER)   -->
+    <!-- AUTHENTICATION SCREEN                      -->
     <!-- ========================================== -->
     <div id="auth-screen" class="h-full w-full flex items-center justify-center bg-discord-darkest p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl p-6 sm:p-8 border border-discord-darker">
             <div class="text-center mb-6">
-                <!-- Unique P2P Mesh Logo -->
                 <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 via-discord-blurple to-emerald-500 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg">
                     <svg class="w-10 h-10 text-white" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="11" cy="20" r="4.5" fill="currentColor"/>
@@ -85,16 +84,15 @@
                     </svg>
                 </div>
                 <h1 id="auth-title" class="text-2xl font-bold text-white">Welcome to PeerCord!</h1>
-                <p id="auth-subtitle" class="text-discord-muted text-sm mt-1">Serverless P2P Communities & DMs stored locally.</p>
+                <p id="auth-subtitle" class="text-discord-muted text-sm mt-1">Serverless P2P Communities & Voice Channels.</p>
             </div>
 
             <form id="auth-form" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-2 tracking-wider">Username (Your Peer ID)</label>
+                    <label class="block text-xs font-bold uppercase text-discord-muted mb-2 tracking-wider">Username</label>
                     <input type="text" id="auth-username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_-]+" title="Letters, numbers, underscores, and hyphens only"
                         class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-discord-blurple border border-transparent"
                         placeholder="e.g. cyber_ninja">
-                    <p class="text-[11px] text-discord-muted mt-1">Letters, numbers, _ and - only. Usernames are strictly unique.</p>
                 </div>
 
                 <div>
@@ -110,9 +108,8 @@
                 </button>
             </form>
 
-            <!-- Browser Quick Login Accounts -->
             <div id="browser-accounts-container" class="mt-4 pt-3 border-t border-discord-darker hidden">
-                <p class="text-xs font-bold uppercase text-discord-muted mb-2">Saved Browser Accounts (1-Click Login)</p>
+                <p class="text-xs font-bold uppercase text-discord-muted mb-2">Saved Accounts (1-Click Login)</p>
                 <div id="browser-accounts-list" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto"></div>
             </div>
 
@@ -121,7 +118,7 @@
                     <span id="auth-toggle-text">Need an account?</span>
                     <button type="button" id="auth-toggle-btn" class="text-discord-blurple hover:underline font-medium ml-1">Register</button>
                 </div>
-                <span class="text-[10px] text-discord-muted/60" id="version-footer-text">PeerCord v3.2 Stable P2P</span>
+                <span class="text-[10px] text-discord-muted/60">PeerCord v4.1 P2P</span>
             </div>
         </div>
     </div>
@@ -130,16 +127,11 @@
     <!-- MAIN APPLICATION INTERFACE                 -->
     <!-- ========================================== -->
     <div id="app-screen" class="hidden h-full w-full flex overflow-hidden relative">
-
-        <!-- Mobile Sidebar Backdrop -->
         <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-20 hidden md:hidden"></div>
 
-        <!-- FAR LEFT SERVER RAIL + CHANNEL/DM SIDEBAR -->
+        <!-- SERVER RAIL & CHANNEL SIDEBAR -->
         <div id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 flex transition-transform duration-200 -translate-x-full md:translate-x-0">
-            
-            <!-- Server Navigation Rail -->
             <nav class="w-[70px] bg-discord-darkest flex flex-col items-center py-3 gap-2 border-r border-black/30 flex-shrink-0 overflow-y-auto">
-                <!-- Home / Direct Messages Button (Unique P2P Mesh Logo) -->
                 <button id="nav-home-btn" title="Direct Messages" class="w-12 h-12 rounded-2xl bg-discord-blurple text-white flex items-center justify-center shadow-md hover:rounded-xl transition-all duration-150">
                     <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="11" cy="20" r="4.5" fill="currentColor"/>
@@ -151,30 +143,21 @@
                 </button>
 
                 <div class="w-8 h-[2px] bg-discord-darker rounded-full my-1"></div>
-
-                <!-- Joined/Created Servers List -->
                 <div id="server-rail-list" class="flex flex-col items-center gap-2 w-full"></div>
 
-                <!-- Create Server Button -->
                 <button id="open-create-server-btn" title="Create a Server" class="w-12 h-12 rounded-3xl bg-discord-dark hover:bg-discord-green text-discord-green hover:text-white flex items-center justify-center text-lg transition-all duration-150">
                     <i class="fa-solid fa-plus"></i>
                 </button>
-
-                <!-- Discover Public P2P Servers Button -->
-                <button id="open-discover-servers-btn" title="Discover User-Made Servers" class="w-12 h-12 rounded-3xl bg-discord-dark hover:bg-discord-blurple text-discord-blurple hover:text-white flex items-center justify-center text-lg transition-all duration-150">
+                <button id="open-discover-servers-btn" title="Discover Public Servers" class="w-12 h-12 rounded-3xl bg-discord-dark hover:bg-discord-blurple text-discord-blurple hover:text-white flex items-center justify-center text-lg transition-all duration-150">
                     <i class="fa-solid fa-compass"></i>
                 </button>
-
-                <!-- Shop & Quests Button -->
-                <button id="open-shop-btn" title="Coin Shop & Daily Quests" class="w-12 h-12 rounded-3xl bg-discord-dark hover:bg-amber-500 text-amber-400 hover:text-white flex items-center justify-center text-lg transition-all duration-150 mt-auto">
+                <button id="open-shop-btn" title="Shop & Quests" class="w-12 h-12 rounded-3xl bg-discord-dark hover:bg-amber-500 text-amber-400 hover:text-white flex items-center justify-center text-lg transition-all duration-150 mt-auto">
                     <i class="fa-solid fa-store"></i>
                 </button>
             </nav>
 
-            <!-- Secondary Sidebar (DM List OR Server Channels + User Profile) -->
             <aside class="w-64 bg-discord-darker flex flex-col border-r border-discord-darkest">
-                
-                <!-- DM Top Header -->
+                <!-- DM Header -->
                 <div id="dm-sidebar-header" class="p-3 border-b border-discord-darkest shadow-sm flex items-center justify-between gap-2">
                     <button id="open-add-friend-btn" class="flex-1 bg-discord-darkest hover:bg-discord-dark text-discord-muted hover:text-white text-sm font-medium py-2 px-3 rounded-lg flex items-center justify-between transition">
                         <span>Find / Add Friend</span>
@@ -182,23 +165,17 @@
                     </button>
                 </div>
 
-                <!-- Server Top Header -->
+                <!-- Server Header -->
                 <div id="server-sidebar-header" class="hidden h-12 px-4 border-b border-discord-darkest shadow-sm flex items-center justify-between">
                     <span id="sidebar-server-name" class="font-bold text-white truncate">Server Name</span>
                     <div class="flex items-center gap-1">
-                        <button id="open-mod-panel-btn" title="Server Moderation Panel" class="p-1.5 text-discord-muted hover:text-discord-red hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-gavel text-xs"></i>
-                        </button>
-                        <button id="open-roles-modal-btn" title="Manage Server Roles" class="p-1.5 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-shield-halved text-xs"></i>
-                        </button>
-                        <button id="copy-server-invite-btn" title="Copy Server ID" class="p-1.5 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-share-nodes text-xs"></i>
-                        </button>
+                        <button id="open-mod-panel-btn" title="Mod Panel" class="p-1.5 text-discord-muted hover:text-discord-red hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-gavel text-xs"></i></button>
+                        <button id="open-roles-modal-btn" title="Roles" class="p-1.5 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-shield-halved text-xs"></i></button>
+                        <button id="copy-server-link-btn" title="Copy Server Invite Link" class="p-1.5 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-link text-xs"></i></button>
                     </div>
                 </div>
 
-                <!-- Direct Messages List -->
+                <!-- DM Body -->
                 <div id="dm-sidebar-body" class="flex-1 overflow-y-auto p-2 space-y-1">
                     <div class="px-2 py-1.5 text-xs font-bold uppercase text-discord-muted tracking-wider flex items-center justify-between">
                         <span>Direct Messages</span>
@@ -209,43 +186,40 @@
                     <div id="contacts-list" class="space-y-1"></div>
                 </div>
 
-                <!-- Server Channels List -->
-                <div id="server-sidebar-body" class="hidden flex-1 overflow-y-auto p-2 space-y-4">
+                <!-- Server Channels Body -->
+                <div id="server-sidebar-body" class="hidden flex-1 overflow-y-auto p-3 space-y-4">
                     <div>
                         <div class="px-2 py-1 text-xs font-bold uppercase text-discord-muted tracking-wider flex items-center justify-between">
                             <span>Text Channels</span>
-                            <button id="open-create-channel-btn" title="Create Channel" class="hover:text-white p-1">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
+                            <button id="open-create-channel-btn" title="Create Channel" class="hover:text-white p-1"><i class="fa-solid fa-plus"></i></button>
                         </div>
-                        <div id="server-channels-list" class="space-y-0.5 mt-1"></div>
+                        <div id="server-text-channels-list" class="space-y-0.5 mt-1"></div>
+                    </div>
+                    <div>
+                        <div class="px-2 py-1 text-xs font-bold uppercase text-discord-muted tracking-wider flex items-center justify-between">
+                            <span>Voice Channels</span>
+                            <button id="open-create-voice-channel-btn" title="Create Voice Channel" class="hover:text-white p-1"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        <div id="server-voice-channels-list" class="space-y-0.5 mt-1"></div>
                     </div>
                 </div>
 
-                <!-- Bottom User Profile Panel -->
+                <!-- User Profile Bar -->
                 <div class="bg-discord-darkest p-2.5 flex items-center justify-between">
                     <div id="my-profile-trigger" class="flex items-center gap-2.5 min-w-0 cursor-pointer hover:opacity-80 transition" title="Edit Profile">
                         <div class="relative flex-shrink-0">
-                            <div id="my-avatar" class="w-9 h-9 rounded-full bg-discord-blurple flex items-center justify-center text-white font-bold text-sm overflow-hidden">
-                                U
-                            </div>
+                            <div id="my-avatar" class="w-9 h-9 rounded-full bg-discord-blurple flex items-center justify-center text-white font-bold text-sm overflow-hidden bg-cover bg-center">U</div>
                             <span id="my-status-dot" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-yellow-500 border-2 border-discord-darkest"></span>
                         </div>
                         <div class="min-w-0">
                             <div id="my-username-display" class="text-sm font-semibold text-white truncate">Username</div>
-                            <div id="my-peer-status" class="text-[11px] text-discord-muted truncate">Coins: 🪙 <span id="my-coins-count">0</span></div>
+                            <div class="text-[11px] text-discord-muted truncate">🪙 <span id="my-coins-count">0</span></div>
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button id="copy-id-btn" title="Copy Username" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-copy text-sm"></i>
-                        </button>
-                        <button id="open-settings-btn" title="Settings" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-gear text-sm"></i>
-                        </button>
-                        <button id="logout-btn" title="Log Out" class="p-2 text-discord-muted hover:text-discord-red hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
-                        </button>
+                        <button id="copy-id-btn" title="Copy Username" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-copy text-sm"></i></button>
+                        <button id="open-settings-btn" title="Settings" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-gear text-sm"></i></button>
+                        <button id="logout-btn" title="Log Out" class="p-2 text-discord-muted hover:text-discord-red hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-right-from-bracket text-sm"></i></button>
                     </div>
                 </div>
             </aside>
@@ -253,145 +227,85 @@
 
         <!-- MAIN CHAT & CALL AREA -->
         <main class="flex-1 flex flex-col bg-discord-dark min-w-0 relative">
-            
-            <!-- Chat Header -->
             <header class="h-12 border-b border-discord-darkest px-4 flex items-center justify-between shadow-sm flex-shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button id="mobile-menu-btn" class="md:hidden text-discord-muted hover:text-white p-1.5 rounded-lg">
-                        <i class="fa-solid fa-bars text-lg"></i>
-                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden text-discord-muted hover:text-white p-1.5 rounded-lg"><i class="fa-solid fa-bars text-lg"></i></button>
                     <div id="chat-header-info" class="flex items-center gap-2 min-w-0">
                         <i id="active-chat-icon" class="fa-solid fa-at text-discord-muted text-lg"></i>
-                        <span id="active-chat-name" class="font-bold text-white truncate">Select a friend or server</span>
+                        <span id="active-chat-name" class="font-bold text-white truncate">Select a chat or voice channel</span>
                         <span id="active-chat-status" class="hidden text-xs px-2 py-0.5 rounded-full bg-discord-darkest text-discord-muted">Offline</span>
                     </div>
                 </div>
-
-                <!-- Header Right Controls: Call & Member List Toggle -->
                 <div class="flex items-center gap-2">
                     <div id="call-action-buttons" class="hidden flex items-center gap-2">
-                        <button id="start-voice-call-btn" title="Start Voice Call" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-phone"></i>
-                        </button>
-                        <button id="start-video-call-btn" title="Start Video Call" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                            <i class="fa-solid fa-video"></i>
-                        </button>
+                        <button id="start-voice-call-btn" title="Voice Call" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-phone"></i></button>
+                        <button id="start-video-call-btn" title="Video Call" class="p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-video"></i></button>
                     </div>
-                    <button id="toggle-members-btn" title="Toggle Member List" class="hidden p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition">
-                        <i class="fa-solid fa-users"></i>
-                    </button>
+                    <button id="toggle-members-btn" title="Toggle Member List" class="hidden p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition"><i class="fa-solid fa-users"></i></button>
                 </div>
             </header>
 
-            <!-- Active Video/Voice Call Container -->
-            <div id="call-container" class="hidden bg-discord-darkest border-b border-black/40 p-4 flex flex-col items-center justify-center relative">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-4xl">
-                    <!-- Remote Video -->
-                    <div class="relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg">
-                        <video id="remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
-                        <div id="remote-audio-placeholder" class="hidden flex-col items-center justify-center">
-                            <div id="remote-call-avatar" class="w-20 h-20 rounded-full bg-discord-blurple flex items-center justify-center text-white text-2xl font-bold mb-2 shadow-md">?</div>
-                            <span id="remote-call-name" class="text-white font-semibold">Remote Peer</span>
-                        </div>
-                        <span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md" id="remote-video-label">Friend</span>
-                    </div>
-                    <!-- Local Video / Screen Share -->
-                    <div class="relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg">
-                        <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
-                        <div id="local-audio-placeholder" class="hidden flex-col items-center justify-center">
-                            <div class="w-20 h-20 rounded-full bg-discord-green flex items-center justify-center text-white text-2xl font-bold mb-2 shadow-md">You</div>
-                            <span class="text-white font-semibold">You</span>
-                        </div>
-                        <span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You</span>
-                    </div>
-                </div>
-
-                <!-- In-Call Toolbar -->
-                <div class="flex items-center gap-3 mt-4 bg-discord-darker px-4 py-2 rounded-full shadow-lg border border-discord-hover">
-                    <button id="toggle-mic-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Mute/Unmute Mic">
-                        <i class="fa-solid fa-microphone"></i>
-                    </button>
-                    <button id="toggle-cam-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Toggle Camera">
-                        <i class="fa-solid fa-video"></i>
-                    </button>
-                    <button id="toggle-screen-share-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Share Screen">
-                        <i class="fa-solid fa-desktop"></i>
-                    </button>
-                    <button id="end-call-btn" class="w-12 h-10 rounded-full bg-discord-red hover:bg-red-700 text-white flex items-center justify-center transition" title="Disconnect Call">
-                        <i class="fa-solid fa-phone-slash"></i>
-                    </button>
+            <!-- Active Video/Voice Mesh Call / Channel Grid -->
+            <div id="call-container" class="hidden bg-discord-darkest border-b border-black/40 p-4 flex flex-col items-center justify-center relative flex-1 overflow-y-auto">
+                <div id="call-video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-6xl"></div>
+                <div class="flex items-center gap-3 mt-4 bg-discord-darker px-4 py-2 rounded-full shadow-lg border border-discord-hover flex-shrink-0">
+                    <button id="toggle-mic-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Mute/Unmute Mic"><i class="fa-solid fa-microphone"></i></button>
+                    <button id="toggle-cam-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Toggle Camera"><i class="fa-solid fa-video"></i></button>
+                    <button id="toggle-screen-share-btn" class="w-10 h-10 rounded-full bg-discord-hover hover:bg-discord-input text-white flex items-center justify-center transition" title="Share Screen"><i class="fa-solid fa-desktop"></i></button>
+                    <button id="end-call-btn" class="w-12 h-10 rounded-full bg-discord-red hover:bg-red-700 text-white flex items-center justify-center transition" title="Disconnect"><i class="fa-solid fa-phone-slash"></i></button>
                 </div>
             </div>
 
-            <!-- Empty State Screen -->
+            <!-- Empty Chat State -->
             <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
                 <div class="w-20 h-20 bg-discord-darker rounded-full flex items-center justify-center mb-4">
                     <i class="fa-solid fa-comments text-3xl text-discord-blurple"></i>
                 </div>
-                <h2 class="text-xl font-bold text-white mb-2">Serverless P2P Messaging</h2>
-                <p class="text-discord-muted max-w-md text-sm mb-6">
-                    All messages, GIFs, videos, and files are transmitted directly peer-to-peer via WebRTC and saved locally in your browser's IndexedDB.
-                </p>
-                <button id="empty-add-friend-btn" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white font-medium px-5 py-2.5 rounded-lg transition shadow">
-                    Connect with a Friend
-                </button>
+                <h2 class="text-xl font-bold text-white mb-2">Serverless P2P Communities</h2>
+                <p class="text-discord-muted max-w-md text-sm mb-6">Connect with friends, drop into voice channels, or share files securely.</p>
+                <button id="empty-add-friend-btn" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white font-medium px-5 py-2.5 rounded-lg transition shadow">Connect with a Friend</button>
             </div>
 
             <!-- Messages Feed -->
-            <div id="messages-container" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
-                <!-- Messages injected here -->
-            </div>
+            <div id="messages-container" class="hidden flex-1 overflow-y-auto p-4 space-y-4"></div>
 
-            <!-- GIF / Media Picker Popover -->
+            <!-- GIF Picker Popover -->
             <div id="gif-picker" class="hidden absolute bottom-20 left-4 right-4 sm:right-auto sm:w-96 bg-discord-darker border border-discord-darkest rounded-xl shadow-2xl p-3 z-20">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold uppercase text-discord-muted">Send a GIF or Paste URL</span>
+                    <span class="text-xs font-bold uppercase text-discord-muted">Send GIF or Media URL</span>
                     <button id="close-gif-picker" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="flex gap-2 mb-3">
-                    <input type="text" id="custom-gif-url" placeholder="Paste GIF/Image/Video URL..." class="flex-1 bg-discord-darkest text-white text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-discord-blurple">
-                    <button id="send-custom-url-btn" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold px-3 py-2 rounded-lg">Send</button>
+                    <input type="text" id="custom-gif-url" placeholder="Paste media URL..." class="flex-1 bg-discord-darkest text-white text-xs rounded-lg px-2.5 py-2 focus:outline-none">
+                    <button id="send-custom-url-btn" class="bg-discord-blurple text-white text-xs font-semibold px-3 py-2 rounded-lg">Send</button>
                 </div>
-                <div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto" id="preset-gifs-grid">
-                    <!-- Preset GIFs populated via JS -->
-                </div>
+                <div class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto" id="preset-gifs-grid"></div>
             </div>
 
-            <!-- Message Input Box -->
+            <!-- Chat Input Area -->
             <div id="chat-input-area" class="hidden p-4 pt-0 flex-shrink-0">
                 <div class="bg-discord-input rounded-xl px-3 py-2 flex items-center gap-2 shadow-inner">
-                    <!-- File / Video / Image Upload Button -->
-                    <label for="media-file-input" title="Upload Image, Video, or File" class="cursor-pointer p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition flex-shrink-0">
+                    <label for="media-file-input" title="Upload Media" class="cursor-pointer p-2 text-discord-muted hover:text-white hover:bg-discord-hover rounded-lg transition flex-shrink-0">
                         <i class="fa-solid fa-circle-plus text-lg"></i>
                         <input type="file" id="media-file-input" accept="image/*,video/*,audio/*,.pdf,.zip,.txt" class="hidden">
                     </label>
-
-                    <!-- Text Input -->
-                    <input type="text" id="message-input" autocomplete="off" placeholder="Message (paste links, GIFs, or type...)"
-                        class="flex-1 bg-transparent text-white placeholder-discord-muted text-sm focus:outline-none py-1.5 min-w-0">
-
-                    <!-- GIF Button -->
-                    <button type="button" id="toggle-gif-btn" title="Send GIF" class="px-2 py-1 text-xs font-bold bg-discord-muted/20 text-discord-muted hover:text-white hover:bg-discord-hover rounded transition flex-shrink-0">
-                        GIF
-                    </button>
-
-                    <!-- Send Button -->
-                    <button type="button" id="send-msg-btn" title="Send Message" class="p-2 text-discord-blurple hover:text-white hover:bg-discord-blurple rounded-lg transition flex-shrink-0">
-                        <i class="fa-solid fa-paper-plane"></i>
-                    </button>
+                    <input type="text" id="message-input" autocomplete="off" placeholder="Message..." class="flex-1 bg-transparent text-white placeholder-discord-muted text-sm focus:outline-none py-1.5 min-w-0">
+                    <button type="button" id="toggle-gif-btn" title="GIF" class="px-2 py-1 text-xs font-bold bg-discord-muted/20 text-discord-muted hover:text-white rounded transition flex-shrink-0">GIF</button>
+                    <button type="button" id="send-msg-btn" title="Send" class="p-2 text-discord-blurple hover:text-white hover:bg-discord-blurple rounded-lg transition flex-shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
                 </div>
             </div>
         </main>
 
-        <!-- RIGHT SIDEBAR: SERVER MEMBERS & ROLES -->
+        <!-- RIGHT MEMBERS SIDEBAR -->
         <aside id="server-members-sidebar" class="hidden w-60 bg-discord-darker border-l border-discord-darkest p-3 overflow-y-auto flex-shrink-0">
             <div id="server-members-list" class="space-y-4"></div>
         </aside>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: PROFILE VIEW & EDIT                 -->
+    <!-- MODALS                                     -->
     <!-- ========================================== -->
+    <!-- Profile Modal -->
     <div id="profile-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div id="profile-card-container" class="bg-discord-dark w-full max-w-md rounded-2xl shadow-2xl border border-discord-darker p-6 relative overflow-hidden">
             <div id="profile-banner-box" class="h-28 -mx-6 -mt-6 bg-gradient-to-r from-indigo-500 via-discord-blurple to-emerald-500 relative bg-cover bg-center">
@@ -401,27 +315,24 @@
                 <div id="profile-avatar-box" class="w-20 h-20 rounded-full bg-discord-blurple border-4 border-discord-dark flex items-center justify-center text-white text-3xl font-bold shadow-lg overflow-hidden bg-cover bg-center">U</div>
                 <div id="profile-effect-badge" class="text-xs px-2.5 py-1 rounded-full bg-discord-darker border border-discord-hover text-discord-muted font-medium">No Effect</div>
             </div>
-            
             <div class="space-y-4">
                 <div>
-                    <h3 id="profile-username-title" class="text-xl font-bold text-white flex items-center gap-2">Username</h3>
+                    <h3 id="profile-username-title" class="text-xl font-bold text-white">Username</h3>
                     <p id="profile-pronouns" class="text-xs text-discord-muted">Pronouns: Not specified</p>
                 </div>
                 <div>
                     <h4 class="text-xs font-bold uppercase text-discord-muted mb-1">About Me</h4>
                     <p id="profile-bio-display" class="text-sm text-discord-text bg-discord-darkest p-3 rounded-xl min-h-[60px] whitespace-pre-wrap">No bio provided yet.</p>
                 </div>
-
-                <!-- Editable section if viewing self -->
                 <div id="profile-edit-section" class="hidden space-y-3 pt-3 border-t border-discord-darker">
                     <h4 class="text-xs font-bold uppercase text-discord-muted">Edit Your Profile</h4>
                     <div>
-                        <label class="block text-[11px] text-discord-muted mb-1">Avatar Image URL (or upload below)</label>
+                        <label class="block text-[11px] text-discord-muted mb-1">Avatar URL or File</label>
                         <input type="text" id="edit-avatar-url" placeholder="https://..." class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none mb-1">
                         <input type="file" id="edit-avatar-file" accept="image/*" class="text-xs text-discord-muted">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-discord-muted mb-1">Banner Image URL</label>
+                        <label class="block text-[11px] text-discord-muted mb-1">Banner URL</label>
                         <input type="text" id="edit-banner-url" placeholder="https://..." class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none">
                     </div>
                     <div>
@@ -429,8 +340,8 @@
                         <input type="text" id="edit-pronouns-input" placeholder="e.g. they/them" class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-discord-muted mb-1">About Me (Bio)</label>
-                        <textarea id="edit-bio-input" rows="2" placeholder="Tell your friends about yourself..." class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none resize-none"></textarea>
+                        <label class="block text-[11px] text-discord-muted mb-1">Bio</label>
+                        <textarea id="edit-bio-input" rows="2" class="w-full bg-discord-darkest text-white text-xs rounded-lg px-3 py-2 focus:outline-none resize-none"></textarea>
                     </div>
                     <button type="button" id="save-profile-btn" class="w-full bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold py-2 rounded-lg transition">Save Profile</button>
                 </div>
@@ -438,9 +349,7 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: SHOP & DAILY QUESTS                 -->
-    <!-- ========================================== -->
+    <!-- Shop & Quests Modal -->
     <div id="shop-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-2xl rounded-2xl shadow-2xl border border-discord-darker p-6 flex flex-col max-h-[85vh]">
             <div class="flex items-center justify-between mb-4">
@@ -448,289 +357,133 @@
                     <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl"><i class="fa-solid fa-store"></i></div>
                     <div>
                         <h3 class="text-lg font-bold text-white">PeerCord Shop & Quests</h3>
-                        <p class="text-xs text-discord-muted">Your Coins: 🪙 <span id="shop-coins-display">0</span></p>
+                        <p class="text-xs text-discord-muted">Coins: 🪙 <span id="shop-coins-display">0</span></p>
                     </div>
                 </div>
                 <button id="close-shop-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <!-- Tabs -->
             <div class="flex gap-2 border-b border-discord-darker pb-3 mb-4">
-                <button id="shop-tab-items" class="px-4 py-2 rounded-lg text-xs font-bold bg-discord-blurple text-white transition">Shop Effects</button>
-                <button id="shop-tab-quests" class="px-4 py-2 rounded-lg text-xs font-bold bg-discord-darker text-discord-muted hover:text-white transition">Daily Quests</button>
+                <button id="shop-tab-items" class="px-4 py-2 rounded-lg text-xs font-bold bg-discord-blurple text-white">Shop Effects</button>
+                <button id="shop-tab-quests" class="px-4 py-2 rounded-lg text-xs font-bold bg-discord-darker text-discord-muted">Daily Quests</button>
             </div>
-
-            <!-- Shop Items Tab Content -->
-            <div id="shop-content-items" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1">
-                <!-- Populated via JS -->
-            </div>
-
-            <!-- Quests Tab Content -->
-            <div id="shop-content-quests" class="hidden space-y-3 overflow-y-auto pr-1 flex-1">
-                <!-- Populated via JS -->
-            </div>
+            <div id="shop-content-items" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1"></div>
+            <div id="shop-content-quests" class="hidden space-y-3 overflow-y-auto pr-1 flex-1"></div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: SERVER MODERATION PANEL             -->
-    <!-- ========================================== -->
+    <!-- Server Mod Panel -->
     <div id="mod-panel-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-lg rounded-2xl shadow-2xl border border-discord-darker p-6 max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-gavel text-amber-400"></i>
-                    <h3 class="text-lg font-bold text-white">Server Moderation Panel</h3>
-                </div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-gavel text-amber-400"></i><h3 class="text-lg font-bold text-white">Server Moderation</h3></div>
                 <button id="close-mod-panel" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="space-y-4">
-                <div>
-                    <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Member Moderation (Warn / Mute / Kick / Ban)</h4>
-                    <div id="mod-members-list" class="space-y-2"></div>
-                </div>
-                <div>
-                    <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Audit Log</h4>
-                    <div id="mod-audit-log" class="bg-discord-darkest p-3 rounded-xl text-xs text-discord-muted space-y-1 max-h-40 overflow-y-auto">
-                        <div>No moderation actions logged yet.</div>
-                    </div>
-                </div>
+                <div><h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Members</h4><div id="mod-members-list" class="space-y-2"></div></div>
+                <div><h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Audit Log</h4><div id="mod-audit-log" class="bg-discord-darkest p-3 rounded-xl text-xs text-discord-muted space-y-1 max-h-40 overflow-y-auto"></div></div>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: CREATE SERVER                       -->
-    <!-- ========================================== -->
+    <!-- Create Server Modal -->
     <div id="create-server-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl border border-discord-darker p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Create Your P2P Server</h3>
-                <button id="close-create-server-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white">Create Server</h3><button id="close-create-server-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
             <form id="create-server-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Server Name</label>
-                    <input type="text" id="new-server-name" required maxlength="32" placeholder="e.g. Late Night Gaming"
-                        class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Description</label>
-                    <input type="text" id="new-server-desc" maxlength="80" placeholder="Hangout spot for friends & clips"
-                        class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                </div>
-                <label class="flex items-center gap-2.5 text-sm text-discord-text cursor-pointer">
-                    <input type="checkbox" id="new-server-public" checked class="rounded bg-discord-darkest text-discord-blurple focus:ring-0">
-                    <span>List in Public P2P Server Discovery</span>
-                </label>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" id="cancel-create-server" class="px-4 py-2 text-sm text-discord-muted hover:text-white">Cancel</button>
-                    <button type="submit" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-                        Create Server
-                    </button>
-                </div>
+                <div><label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Server Name</label><input type="text" id="new-server-name" required maxlength="32" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none"></div>
+                <div><label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Description</label><input type="text" id="new-server-desc" maxlength="80" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none"></div>
+                <label class="flex items-center gap-2.5 text-sm text-discord-text cursor-pointer"><input type="checkbox" id="new-server-public" checked class="rounded bg-discord-darkest text-discord-blurple"><span>List in Public Server Directory</span></label>
+                <div class="flex justify-end gap-2 pt-2"><button type="button" id="cancel-create-server" class="px-4 py-2 text-sm text-discord-muted">Cancel</button><button type="submit" class="bg-discord-blurple text-white text-sm font-semibold px-4 py-2 rounded-lg">Create</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: DISCOVER & JOIN SERVERS             -->
-    <!-- ========================================== -->
+    <!-- Discover Servers Modal -->
     <div id="discover-servers-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-2xl rounded-xl shadow-2xl border border-discord-darker p-6 flex flex-col max-h-[85vh]">
             <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h3 class="text-lg font-bold text-white">Discover User-Made Servers</h3>
-                    <p class="text-xs text-discord-muted">Browse public P2P communities or join directly via a Server Invite ID.</p>
-                </div>
+                <div><h3 class="text-lg font-bold text-white">Discover Public Servers</h3><p class="text-xs text-discord-muted">Join public communities or paste an invite link/code.</p></div>
                 <button id="close-discover-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <!-- Search & Direct Invite Join -->
             <div class="flex flex-col sm:flex-row gap-2 mb-4">
-                <input type="text" id="server-search-input" placeholder="Search discovered servers..."
-                    class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
+                <input type="text" id="server-search-input" placeholder="Search servers..." class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3.5 py-2 focus:outline-none">
                 <div class="flex gap-2">
-                    <input type="text" id="direct-server-id-input" placeholder="Paste Server ID..."
-                        class="bg-discord-darkest text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-discord-blurple w-44">
-                    <button type="button" id="join-by-id-btn" class="bg-discord-green hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-                        Join ID
-                    </button>
+                    <input type="text" id="direct-server-id-input" placeholder="Paste Server Code/Link..." class="bg-discord-darkest text-white text-sm rounded-lg px-3 py-2 focus:outline-none w-48">
+                    <button type="button" id="join-by-id-btn" class="bg-discord-green text-white text-xs font-semibold px-3 py-2 rounded-lg">Join</button>
                 </div>
             </div>
-
-            <!-- Discovered Servers Grid -->
-            <div id="discovered-servers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1">
-                <!-- Populated dynamically -->
-            </div>
+            <div id="discovered-servers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1"></div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: CREATE CHANNEL                      -->
-    <!-- ========================================== -->
+    <!-- Create Channel Modal -->
     <div id="create-channel-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl border border-discord-darker p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Create Channel</h3>
-                <button id="close-create-channel-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex items-center justify-between mb-4"><h3 id="create-channel-title" class="text-lg font-bold text-white">Create Channel</h3><button id="close-create-channel-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
             <form id="create-channel-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Channel Name</label>
-                    <div class="flex items-center bg-discord-darkest rounded-lg px-3">
-                        <span class="text-discord-muted mr-1.5">#</span>
-                        <input type="text" id="new-channel-name" required maxlength="25" placeholder="clips-and-memes"
-                            class="w-full bg-transparent text-white py-2.5 focus:outline-none">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" id="cancel-create-channel" class="px-4 py-2 text-sm text-discord-muted hover:text-white">Cancel</button>
-                    <button type="submit" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-                        Create Channel
-                    </button>
-                </div>
+                <div><label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Channel Name</label><input type="text" id="new-channel-name" required maxlength="25" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none"></div>
+                <div class="flex justify-end gap-2"><button type="button" id="cancel-create-channel" class="px-4 py-2 text-sm text-discord-muted">Cancel</button><button type="submit" class="bg-discord-blurple text-white text-sm font-semibold px-4 py-2 rounded-lg">Create</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: ROLES & MEMBER ROLE ASSIGNMENT      -->
-    <!-- ========================================== -->
+    <!-- Roles Modal -->
     <div id="roles-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-lg rounded-xl shadow-2xl border border-discord-darker p-6 max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Server Roles & Members</h3>
-                <button id="close-roles-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <!-- Create New Role -->
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white">Server Roles</h3><button id="close-roles-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
             <form id="create-role-form" class="flex gap-2 mb-5">
-                <input type="text" id="new-role-name" required maxlength="20" placeholder="Role name (e.g. Moderator, VIP)"
-                    class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                <input type="color" id="new-role-color" value="#5865F2" title="Role Color"
-                    class="w-10 h-10 rounded-lg bg-discord-darkest border border-discord-darker cursor-pointer p-1">
-                <button type="submit" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                    Add Role
-                </button>
+                <input type="text" id="new-role-name" required maxlength="20" placeholder="Role name (e.g. VIP)" class="flex-1 bg-discord-darkest text-white text-sm rounded-lg px-3 py-2 focus:outline-none">
+                <input type="color" id="new-role-color" value="#5865F2" class="w-10 h-10 rounded-lg bg-discord-darkest border border-discord-darker cursor-pointer p-1">
+                <button type="submit" class="bg-discord-blurple text-white text-xs font-semibold px-4 py-2 rounded-lg">Add Role</button>
             </form>
-
-            <!-- Existing Roles Badges -->
-            <div class="mb-5">
-                <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Available Roles</h4>
-                <div id="roles-badges-list" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- Assign Roles to Members -->
-            <div>
-                <h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Assign Roles to Members</h4>
-                <div id="role-member-assignments" class="space-y-2"></div>
-            </div>
+            <div class="mb-5"><h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Roles</h4><div id="roles-badges-list" class="flex flex-wrap gap-2"></div></div>
+            <div><h4 class="text-xs font-bold uppercase text-discord-muted mb-2">Assign Roles</h4><div id="role-member-assignments" class="space-y-2"></div></div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: ADD / CONNECT TO FRIEND             -->
-    <!-- ========================================== -->
+    <!-- Add Friend Modal -->
     <div id="add-friend-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl border border-discord-darker p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Connect with a Friend</h3>
-                <button id="close-add-friend-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <p class="text-xs text-discord-muted mb-4">
-                Enter your friend's exact username. This will add them to your Direct Messages list and connect via P2P.
-            </p>
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white">Connect with Friend</h3><button id="close-add-friend-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
             <form id="add-friend-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Friend's Username</label>
-                    <input type="text" id="friend-username-input" required placeholder="e.g. alex_99"
-                        class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" id="cancel-add-friend" class="px-4 py-2 text-sm text-discord-muted hover:text-white">Cancel</button>
-                    <button type="submit" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-                        Connect & Chat
-                    </button>
-                </div>
+                <div><label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Friend's Username</label><input type="text" id="friend-username-input" required placeholder="e.g. alex_99" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none"></div>
+                <div class="flex justify-end gap-2"><button type="button" id="cancel-add-friend" class="px-4 py-2 text-sm text-discord-muted">Cancel</button><button type="submit" class="bg-discord-blurple text-white text-sm font-semibold px-4 py-2 rounded-lg">Connect</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: USER SETTINGS & CACHE CLEAR         -->
-    <!-- ========================================== -->
+    <!-- Settings Modal -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-dark w-full max-w-md rounded-xl shadow-2xl border border-discord-darker p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Storage & Cache Settings</h3>
-                <button id="close-settings-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white">Settings</h3><button id="close-settings-modal" class="text-discord-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
             <form id="settings-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Max Messages Per Conversation</label>
-                    <input type="number" id="setting-max-messages" min="10" max="10000" value="200"
-                        class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Auto-Delete Messages Older Than</label>
-                    <select id="setting-max-age" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-discord-blurple">
-                        <option value="0">Never expire by time</option>
-                        <option value="1">1 Hour</option>
-                        <option value="24">24 Hours (1 Day)</option>
-                        <option value="168">7 Days (1 Week)</option>
-                        <option value="720">30 Days (1 Month)</option>
-                    </select>
-                </div>
-
+                <div><label class="block text-xs font-bold uppercase text-discord-muted mb-1.5">Max Messages</label><input type="number" id="setting-max-messages" min="10" max="10000" value="200" class="w-full bg-discord-darkest text-white rounded-lg px-3.5 py-2 focus:outline-none"></div>
                 <div class="pt-4 border-t border-discord-darker flex flex-col gap-3">
-                    <button type="button" id="clear-all-data-btn" class="w-full bg-discord-red/20 hover:bg-discord-red text-discord-red hover:text-white font-semibold py-2 rounded-lg text-xs transition">
-                        Clear All IndexedDB Data & Cache (Reset App)
-                    </button>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" id="cancel-settings" class="px-4 py-2 text-sm text-discord-muted hover:text-white">Cancel</button>
-                        <button type="submit" class="bg-discord-green hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-                            Save Settings
-                        </button>
-                    </div>
+                    <button type="button" id="clear-all-data-btn" class="w-full bg-discord-red/20 hover:bg-discord-red text-discord-red hover:text-white font-semibold py-2 rounded-lg text-xs transition">Clear All Cache & Data</button>
+                    <div class="flex justify-end gap-2"><button type="button" id="cancel-settings" class="px-4 py-2 text-sm text-discord-muted">Cancel</button><button type="submit" class="bg-discord-green text-white text-sm font-semibold px-4 py-2 rounded-lg">Save</button></div>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: INCOMING CALL PROMPT                -->
-    <!-- ========================================== -->
+    <!-- Incoming Call Modal -->
     <div id="incoming-call-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
         <div class="bg-discord-darker w-full max-w-sm rounded-2xl shadow-2xl border border-discord-hover p-6 text-center">
-            <div class="w-20 h-20 rounded-full bg-discord-blurple mx-auto flex items-center justify-center text-white text-3xl font-bold mb-4 animate-bounce">
-                <i class="fa-solid fa-phone-volume"></i>
-            </div>
+            <div class="w-20 h-20 rounded-full bg-discord-blurple mx-auto flex items-center justify-center text-white text-3xl font-bold mb-4 animate-bounce"><i class="fa-solid fa-phone-volume"></i></div>
             <h3 id="caller-name-display" class="text-xl font-bold text-white mb-1">Friend</h3>
             <p id="call-type-display" class="text-sm text-discord-muted mb-6">Incoming P2P Call...</p>
             <div class="flex items-center justify-center gap-4">
-                <button id="reject-call-btn" class="w-14 h-14 rounded-full bg-discord-red hover:bg-red-700 text-white flex items-center justify-center text-xl shadow-lg transition">
-                    <i class="fa-solid fa-phone-slash"></i>
-                </button>
-                <button id="accept-call-btn" class="w-14 h-14 rounded-full bg-discord-green hover:bg-green-600 text-white flex items-center justify-center text-xl shadow-lg transition">
-                    <i class="fa-solid fa-phone"></i>
-                </button>
+                <button id="reject-call-btn" class="w-14 h-14 rounded-full bg-discord-red text-white flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-phone-slash"></i></button>
+                <button id="accept-call-btn" class="w-14 h-14 rounded-full bg-discord-green text-white flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-phone"></i></button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- APPLICATION LOGIC (INDEXEDDB + PEERJS)     -->
+    <!-- APPLICATION SCRIPT                         -->
     <!-- ========================================== -->
     <script>
-        /**
-         * PeerCord v3.2 - Serverless P2P Discord-like App
-         */
-
-        const PEER_PREFIX = 'peercord-v32-user-';
-
+        const PEER_PREFIX = 'peercord-v41-user-';
         const state = {
             db: null,
             currentUser: null,
@@ -745,6 +498,7 @@
             activeChat: null,
             activeServerId: null,
             activeChannelId: null,
+            activeChannelType: 'text',
             showMemberSidebar: true,
             isRegisterMode: false,
             currentCall: null,
@@ -753,33 +507,30 @@
             screenStream: null,
             isMicMuted: false,
             isCamOff: false,
-            isScreenSharing: false
+            isScreenSharing: false,
+            activeVoiceChannel: null,
+            voicePeers: {}
         };
 
         const PRESET_GIFS = [
-            'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW54Z3B0Z3B0Z3B0Z3B0Z3B0Z3B0Z3B0Z3B0Z3B0Z3B0/3o7abKhOpu0NwenH3O/giphy.gif',
+            'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
             'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
             'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif',
-            'https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif',
-            'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif',
-            'https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif'
+            'https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif'
         ];
 
         const SHOP_ITEMS = [
-            { id: 'fx_sparkle', name: '✨ Sparkle Name Effect', cost: 50, desc: 'Adds a glowing animated sparkle aura to your name.' },
-            { id: 'fx_rainbow', name: '🌈 Rainbow Gradient Badge', cost: 100, desc: 'Unlocks a rainbow color cycling text effect.' },
-            { id: 'fx_vip', name: '👑 VIP Golden Crown', cost: 200, desc: 'Equips an exclusive golden crown badge.' },
-            { id: 'fx_neon_banner', name: '🌌 Cyber Neon Banner', cost: 150, desc: 'Sets a vibrant animated cyberpunk gradient profile banner.' },
-            { id: 'fx_rainbow_border', name: '⚡ Rainbow Avatar Aura', cost: 175, desc: 'Surrounds your profile icon with a glowing animated rainbow border.' }
+            { id: 'fx_sparkle', name: '✨ Sparkle Name Effect', cost: 50, desc: 'Glowing sparkle aura.' },
+            { id: 'fx_rainbow', name: '🌈 Rainbow Gradient Badge', cost: 100, desc: 'Rainbow text effect.' },
+            { id: 'fx_vip', name: '👑 VIP Golden Crown', cost: 200, desc: 'Golden crown badge.' },
+            { id: 'fx_neon_banner', name: '🌌 Cyber Neon Banner', cost: 150, desc: 'Animated cyberpunk banner.' },
+            { id: 'fx_rainbow_border', name: '⚡ Rainbow Avatar Aura', cost: 175, desc: 'Glowing rainbow border.' }
         ];
 
-        // ==========================================
-        // 1. INDEXEDDB STORAGE & RETENTION ENGINE
-        // ==========================================
+        // INDEXEDDB
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open('PeerCordDB', 4);
-
+                const request = indexedDB.open('PeerCordDB', 6);
                 request.onupgradeneeded = (event) => {
                     const db = event.target.result;
                     if (!db.objectStoreNames.contains('users')) db.createObjectStore('users', { keyPath: 'username' });
@@ -787,196 +538,148 @@
                     if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id' });
                     if (!db.objectStoreNames.contains('servers')) db.createObjectStore('servers', { keyPath: 'id' });
                 };
-
-                request.onsuccess = (event) => {
-                    state.db = event.target.result;
-                    resolve(state.db);
-                };
-
+                request.onsuccess = (event) => { state.db = event.target.result; resolve(state.db); };
                 request.onerror = (event) => reject(event.target.error);
             });
         }
 
         async function hashPassword(password) {
             const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(password));
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
         function dbGetUser(username) {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
+                if (!username || !state.db) return resolve(null);
                 const tx = state.db.transaction('users', 'readonly');
-                const store = tx.objectStore('users');
-                const req = store.get(username.toLowerCase());
+                const req = tx.objectStore('users').get(username.toLowerCase());
                 req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve(null);
             });
         }
 
         function dbSaveUser(userObj) {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
+                if (!userObj || !state.db) return resolve(null);
                 const tx = state.db.transaction('users', 'readwrite');
-                const store = tx.objectStore('users');
-                const req = store.put(userObj);
+                const req = tx.objectStore('users').put(userObj);
                 req.onsuccess = () => resolve(userObj);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve(null);
             });
         }
 
         function dbGetAllUsers() {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
+                if (!state.db) return resolve([]);
                 const tx = state.db.transaction('users', 'readonly');
-                const store = tx.objectStore('users');
-                const req = store.getAll();
+                const req = tx.objectStore('users').getAll();
                 req.onsuccess = () => resolve(req.result || []);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve([]);
             });
         }
 
         function dbGetMessages(chatKey) {
-            return new Promise((resolve, reject) => {
-                if (!state.currentUser) return resolve([]);
+            return new Promise((resolve) => {
+                if (!state.currentUser || !state.db) return resolve([]);
                 const tx = state.db.transaction('messages', 'readonly');
-                const store = tx.objectStore('messages');
-                const req = store.getAll();
+                const req = tx.objectStore('messages').getAll();
                 req.onsuccess = () => {
                     const all = req.result || [];
                     const filtered = all.filter(m => m.chatWith === chatKey.toLowerCase());
                     filtered.sort((a, b) => a.timestamp - b.timestamp);
                     resolve(filtered);
                 };
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve([]);
             });
         }
 
-        async function dbSaveMessage(msgObj) {
-            return new Promise((resolve, reject) => {
+        function dbSaveMessage(msgObj) {
+            return new Promise((resolve) => {
+                if (!state.db) return resolve(null);
                 const tx = state.db.transaction('messages', 'readwrite');
-                const store = tx.objectStore('messages');
-                const req = store.put(msgObj);
-                req.onsuccess = async () => {
-                    await pruneOldMessages();
-                    resolve(msgObj);
-                };
-                req.onerror = () => reject(req.error);
+                const req = tx.objectStore('messages').put(msgObj);
+                req.onsuccess = () => resolve(msgObj);
+                req.onerror = () => resolve(null);
             });
         }
 
         function dbDeleteMessage(msgId) {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
+                if (!state.db) return resolve();
                 const tx = state.db.transaction('messages', 'readwrite');
-                const store = tx.objectStore('messages');
-                const req = store.delete(msgId);
+                const req = tx.objectStore('messages').delete(msgId);
                 req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve();
             });
         }
 
         function dbSaveServer(serverObj) {
-            return new Promise((resolve, reject) => {
-                if (!state.currentUser) return resolve();
-                const record = {
-                    ...serverObj,
-                    id: serverObj.serverId
-                };
+            return new Promise((resolve) => {
+                if (!state.currentUser || !state.db) return resolve();
+                const record = { ...serverObj, id: serverObj.serverId };
                 const tx = state.db.transaction('servers', 'readwrite');
-                const store = tx.objectStore('servers');
-                const req = store.put(record);
+                const req = tx.objectStore('servers').put(record);
                 req.onsuccess = () => resolve(record);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve(null);
             });
         }
 
         function dbGetServers() {
-            return new Promise((resolve, reject) => {
-                if (!state.currentUser) return resolve([]);
+            return new Promise((resolve) => {
+                if (!state.currentUser || !state.db) return resolve([]);
                 const tx = state.db.transaction('servers', 'readonly');
-                const store = tx.objectStore('servers');
-                const req = store.getAll();
+                const req = tx.objectStore('servers').getAll();
                 req.onsuccess = () => {
                     const all = req.result || [];
-                    const mine = all.filter(s => s.members && s.members.includes(state.currentUser.username));
-                    resolve(mine);
+                    resolve(all.filter(s => s.members && s.members.includes(state.currentUser.username)));
                 };
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve([]);
             });
         }
 
         function dbSaveContact(friendUsername) {
-            return new Promise((resolve, reject) => {
-                if (!state.currentUser) return resolve();
-                const owner = state.currentUser.username;
-                const friend = friendUsername.toLowerCase();
+            return new Promise((resolve) => {
+                if (!state.currentUser || !state.db) return resolve();
+                const record = { id: `${state.currentUser.username}_${friendUsername.toLowerCase()}`, owner: state.currentUser.username, friendUsername: friendUsername.toLowerCase(), lastInteraction: Date.now() };
                 const tx = state.db.transaction('contacts', 'readwrite');
-                const store = tx.objectStore('contacts');
-                const record = {
-                    id: `${owner}_${friend}`,
-                    owner: owner,
-                    friendUsername: friend,
-                    lastInteraction: Date.now()
-                };
-                const req = store.put(record);
+                const req = tx.objectStore('contacts').put(record);
                 req.onsuccess = () => resolve(record);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve(null);
             });
         }
 
         function dbGetContacts() {
-            return new Promise((resolve, reject) => {
-                if (!state.currentUser) return resolve([]);
+            return new Promise((resolve) => {
+                if (!state.currentUser || !state.db) return resolve([]);
                 const tx = state.db.transaction('contacts', 'readonly');
-                const store = tx.objectStore('contacts');
-                const req = store.getAll();
+                const req = tx.objectStore('contacts').getAll();
                 req.onsuccess = () => {
                     const all = req.result || [];
                     const mine = all.filter(c => c.owner === state.currentUser.username);
                     mine.sort((a, b) => b.lastInteraction - a.lastInteraction);
                     resolve(mine);
                 };
-                req.onerror = () => reject(req.error);
+                req.onerror = () => resolve([]);
             });
         }
 
-        async function pruneOldMessages() {
-            if (!state.currentUser || !state.db) return 0;
-            const { maxMessages, maxAgeHours } = state.currentUser.settings || { maxMessages: 200, maxAgeHours: 0 };
-            const now = Date.now();
-            const cutoffTime = maxAgeHours > 0 ? now - (maxAgeHours * 3600 * 1000) : 0;
-
-            return new Promise((resolve, reject) => {
-                const tx = state.db.transaction('messages', 'readwrite');
-                const store = tx.objectStore('messages');
-                const req = store.getAll();
-
-                req.onsuccess = () => {
-                    const allMsgs = req.result || [];
-                    let deletedCount = 0;
-                    allMsgs.forEach(m => {
-                        if (cutoffTime > 0 && m.timestamp < cutoffTime) {
-                            store.delete(m.id);
-                            deletedCount++;
-                        }
-                    });
-                    tx.oncomplete = () => resolve(deletedCount);
-                };
-                req.onerror = () => reject(req.error);
-            });
+        function clearAllData() {
+            if (!confirm('Are you sure you want to clear all cache and messages?')) return;
+            const req = indexedDB.deleteDatabase('PeerCordDB');
+            req.onsuccess = () => { localStorage.clear(); window.location.reload(); };
+            req.onerror = () => { localStorage.clear(); window.location.reload(); };
         }
 
-        // ==========================================
-        // 2. PEERJS & BROADCAST BRIDGE
-        // ==========================================
+        // PEERJS & BROADCAST
         function initPeer(username) {
             const fullPeerId = PEER_PREFIX + username.toLowerCase();
             if (state.peer) state.peer.destroy();
-
             initLocalBroadcastBridge(username.toLowerCase());
 
             try {
                 const peer = new Peer(fullPeerId, { debug: 1 });
                 state.peer = peer;
-
                 peer.on('open', () => {
                     state.isLocalSandboxMode = false;
                     updateMyConnectionUI(true, 'P2P Online');
@@ -984,54 +687,36 @@
                     state.contacts.forEach(c => connectToPeer(c.friendUsername, true));
                     broadcastSyncState();
                 });
-
                 peer.on('connection', (conn) => setupDataConnection(conn));
                 peer.on('call', (call) => handleIncomingCall(call));
-
-                peer.on('error', (err) => {
-                    if (err && (err.name === 'SecurityError' || String(err).includes('SecurityError') || err.type === 'network' || err.type === 'socket-error')) {
-                        enableSandboxFallback(username);
-                        return;
-                    }
-                });
-            } catch (err) {
+                peer.on('error', () => enableSandboxFallback(username));
+            } catch (e) {
                 enableSandboxFallback(username);
             }
         }
 
-        window.addEventListener('unhandledrejection', (event) => {
-            if (String(event.reason || '').includes('SecurityError') || String(event.reason || '').includes('peerjs')) {
-                event.preventDefault();
-                if (state.currentUser && !state.isLocalSandboxMode) {
-                    enableSandboxFallback(state.currentUser.username);
-                }
+        function updateMyConnectionUI(isOnline, labelText) {
+            const badge = document.getElementById('online-status-badge');
+            if (badge) {
+                badge.className = `flex items-center gap-1 text-[10px] ${isOnline ? 'text-discord-green' : 'text-yellow-500'}`;
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full ${isOnline ? 'bg-discord-green' : 'bg-yellow-500'} animate-pulse"></span> ${labelText}`;
             }
-        });
+        }
 
         function enableSandboxFallback(username) {
             if (state.isLocalSandboxMode) return;
             state.isLocalSandboxMode = true;
-            if (state.peer) {
-                try { state.peer.destroy(); } catch (e) {}
-                state.peer = null;
-            }
+            if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
             updateMyConnectionUI(true, 'Local Tab P2P');
-            showToast('Sandbox network restricted — switched to Local Tab P2P mode!', 'info');
-            if (state.localChannel) {
-                state.localChannel.postMessage({ type: 'presence-ping', from: username.toLowerCase() });
-            }
+            showToast('Sandbox restricted — switched to Local Tab P2P!', 'info');
+            if (state.localChannel) state.localChannel.postMessage({ type: 'presence-ping', from: username.toLowerCase() });
         }
 
         function initLocalBroadcastBridge(myUsername) {
             if (state.localChannel) state.localChannel.close();
-            const channel = new BroadcastChannel('peercord_local_p2p_bus_v32');
+            const channel = new BroadcastChannel('peercord_local_bus_v41');
             state.localChannel = channel;
-
-            channel.onmessage = async (event) => {
-                const data = event.data;
-                if (!data || !state.currentUser) return;
-                await processIncomingPayload(data);
-            };
+            channel.onmessage = async (event) => { if (event.data) await processIncomingPayload(event.data); };
             channel.postMessage({ type: 'presence-ping', from: myUsername });
         }
 
@@ -1041,19 +726,15 @@
             if (state.localChannel) state.localChannel.postMessage({ type: 'presence-ping', from: state.currentUser.username });
             if (state.isLocalSandboxMode || !state.peer) return null;
             if (state.connections[friend] && state.connections[friend].open) return state.connections[friend];
-
             try {
                 const conn = state.peer.connect(PEER_PREFIX + friend, { reliable: true });
                 setupDataConnection(conn);
                 return conn;
-            } catch (e) {
-                return null;
-            }
+            } catch (e) { return null; }
         }
 
         function setupDataConnection(conn) {
             const friendUsername = conn.peer.replace(PEER_PREFIX, '').toLowerCase();
-
             conn.on('open', async () => {
                 state.connections[friendUsername] = conn;
                 await dbSaveContact(friendUsername);
@@ -1061,20 +742,9 @@
                 updateContactOnlineStatus(friendUsername, true);
                 broadcastSyncState();
             });
-
-            conn.on('data', async (data) => {
-                if (!data) return;
-                await processIncomingPayload(data);
-            });
-
-            conn.on('close', () => {
-                delete state.connections[friendUsername];
-                updateContactOnlineStatus(friendUsername, false);
-            });
-            conn.on('error', () => {
-                delete state.connections[friendUsername];
-                updateContactOnlineStatus(friendUsername, false);
-            });
+            conn.on('data', async (data) => { if (data) await processIncomingPayload(data); });
+            conn.on('close', () => { delete state.connections[friendUsername]; updateContactOnlineStatus(friendUsername, false); });
+            conn.on('error', () => { delete state.connections[friendUsername]; updateContactOnlineStatus(friendUsername, false); });
         }
 
         async function processIncomingPayload(data) {
@@ -1092,20 +762,25 @@
                 if (!document.getElementById('discover-servers-modal').classList.contains('hidden')) renderDiscoveredServers();
             } else if (data.type === 'server-sync' && data.server) {
                 await handleIncomingServerSync(data.server);
-            } else if (data.type === 'server-join-request' && data.host === me) {
-                await handlePeerJoinServerRequest(data.serverId, data.from);
             } else if (data.type === 'server-message') {
                 await handleIncomingServerMessage(data);
-            } else if (data.type === 'message-edit' && data.to === me) {
+            } else if (data.type === 'message-edit') {
                 await handleIncomingMessageEdit(data);
             } else if (data.type === 'message-delete') {
                 await handleIncomingMessageDelete(data);
             } else if (data.type === 'chat-message' && data.to === me) {
                 await handleIncomingChatMessage(data);
+            } else if (data.type === 'profile-update' && data.user) {
+                await dbSaveUser(data.user);
+                reloadActiveChatMessages();
+                if (state.activeView === 'server') {
+                    const srv = state.servers.find(s => s.serverId === state.activeServerId);
+                    if (srv) renderServerMembers(srv);
+                }
             } else if (data.type === 'friend-request' && data.to === me) {
                 await dbSaveContact(data.from);
                 await refreshContactsList();
-                showToast(`@${data.from} added you as a friend!`, 'success');
+                showToast(`@${data.from} added you!`, 'success');
             }
         }
 
@@ -1113,6 +788,7 @@
             if (!state.currentUser) return;
             state.servers.forEach(srv => {
                 if (srv.isPublic) {
+                    state.discoveredServers[srv.serverId] = srv;
                     const ad = { type: 'server-directory-ad', server: srv };
                     if (state.localChannel) state.localChannel.postMessage(ad);
                     Object.keys(state.connections).forEach(p => sendToPeerUser(p, ad));
@@ -1120,43 +796,43 @@
             });
         }
 
+        async function handleIncomingServerSync(serverMeta) {
+            let existing = state.servers.find(s => s.serverId === serverMeta.serverId);
+            if (!existing) {
+                await dbSaveServer(serverMeta);
+                await refreshServersList();
+            }
+        }
+
+        async function handleIncomingServerMessage(data) {
+            const chatKey = `srv_${data.serverId}_${data.channelId}`;
+            const msgRecord = { id: data.id, chatWith: chatKey, sender: data.from, contentType: data.contentType, content: data.content, fileName: data.fileName || null, timestamp: data.timestamp };
+            await dbSaveMessage(msgRecord);
+            if (state.activeView === 'server' && state.activeServerId === data.serverId && state.activeChannelId === data.channelId) {
+                const srv = state.servers.find(s => s.serverId === data.serverId);
+                appendMessageToUI(msgRecord, srv);
+            } else {
+                showToast(`New message in server #${data.channelId}`, 'info');
+            }
+        }
+
         async function handleIncomingChatMessage(data) {
             const sender = data.from;
             await dbSaveContact(sender);
             updateContactOnlineStatus(sender, true);
-
-            const msgRecord = {
-                id: data.id || `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                chatWith: sender,
-                sender: sender,
-                contentType: data.contentType,
-                content: data.content,
-                fileName: data.fileName || null,
-                timestamp: data.timestamp || Date.now()
-            };
-
+            const msgRecord = { id: data.id || `${Date.now()}`, chatWith: sender, sender, contentType: data.contentType, content: data.content, fileName: data.fileName || null, timestamp: data.timestamp || Date.now() };
             await dbSaveMessage(msgRecord);
             await refreshContactsList();
-
-            if (state.activeView === 'dm' && state.activeChat === sender) {
-                appendMessageToUI(msgRecord);
-            } else {
-                showToast(`New message from @${sender}`, 'info');
-            }
+            if (state.activeView === 'dm' && state.activeChat === sender) appendMessageToUI(msgRecord);
+            else showToast(`New message from @${sender}`, 'info');
         }
 
         async function handleIncomingMessageEdit(data) {
             const tx = state.db.transaction('messages', 'readwrite');
-            const store = tx.objectStore('messages');
-            const req = store.get(data.id);
-            req.onsuccess = async () => {
+            const req = tx.objectStore('messages').get(data.id);
+            req.onsuccess = () => {
                 const msg = req.result;
-                if (msg) {
-                    msg.content = data.newContent;
-                    msg.edited = true;
-                    store.put(msg);
-                    reloadActiveChatMessages();
-                }
+                if (msg) { msg.content = data.newContent; msg.edited = true; tx.objectStore('messages').put(msg); reloadActiveChatMessages(); }
             };
         }
 
@@ -1169,83 +845,21 @@
             const dot = document.getElementById(`dot-${friendUsername}`);
             const text = document.getElementById(`status-text-${friendUsername}`);
             if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-discord-green' : 'bg-gray-500'}`;
-            if (text) text.textContent = isOnline ? 'Online (P2P)' : 'Offline';
-            if (state.activeChat === friendUsername) {
-                const headerStatus = document.getElementById('active-chat-status');
-                headerStatus.textContent = isOnline ? 'Online' : 'Offline';
-                headerStatus.className = `text-xs px-2 py-0.5 rounded-full ${isOnline ? 'bg-discord-green/20 text-discord-green' : 'bg-discord-darkest text-discord-muted'}`;
-            }
+            if (text) text.textContent = isOnline ? 'Online' : 'Offline';
         }
 
-        // ==========================================
-        // 3. VOICE, VIDEO & SCREEN SHARE CALLING
-        // ==========================================
+        // CALLING & VOICE CHANNELS
         async function startCall(withVideo) {
             if (!state.activeChat) return;
-            if (state.isLocalSandboxMode || !state.peer) {
-                showToast('External P2P calls require running outside sandbox.', 'info');
-                return;
-            }
-            const friend = state.activeChat;
-
+            if (state.isLocalSandboxMode || !state.peer) { showToast('Calls require live P2P mode.', 'info'); return; }
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
                 state.localStream = stream;
                 state.isMicMuted = false;
                 state.isCamOff = !withVideo;
-
-                const call = state.peer.call(PEER_PREFIX + friend, stream, { metadata: { withVideo } });
-                if (!call) {
-                    showToast('Could not reach peer.', 'error');
-                    stopLocalTracks();
-                    return;
-                }
-                setupMediaCall(call, friend, withVideo);
-            } catch (err) {
-                showToast('Microphone or camera permission denied.', 'error');
-            }
-        }
-
-        async function toggleScreenShare() {
-            if (!state.currentCall) return;
-            const localVideo = document.getElementById('local-video');
-
-            if (!state.isScreenSharing) {
-                try {
-                    const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-                    state.screenStream = screenStream;
-                    state.isScreenSharing = true;
-
-                    const screenTrack = screenStream.getVideoTracks()[0];
-                    const sender = state.currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-                    if (sender) sender.replaceTrack(screenTrack);
-
-                    localVideo.srcObject = screenStream;
-                    document.getElementById('toggle-screen-share-btn').classList.add('bg-discord-blurple');
-
-                    screenTrack.onended = () => stopScreenShare();
-                } catch (e) {
-                    showToast('Screen share cancelled.', 'info');
-                }
-            } else {
-                stopScreenShare();
-            }
-        }
-
-        function stopScreenShare() {
-            if (!state.isScreenSharing) return;
-            state.isScreenSharing = false;
-            if (state.screenStream) {
-                state.screenStream.getTracks().forEach(t => t.stop());
-                state.screenStream = null;
-            }
-            if (state.localStream) {
-                const camTrack = state.localStream.getVideoTracks()[0];
-                const sender = state.currentCall?.peerConnection?.getSenders()?.find(s => s.track && s.track.kind === 'video');
-                if (sender && camTrack) sender.replaceTrack(camTrack);
-                document.getElementById('local-video').srcObject = state.localStream;
-            }
-            document.getElementById('toggle-screen-share-btn').classList.remove('bg-discord-blurple');
+                const call = state.peer.call(PEER_PREFIX + state.activeChat, stream, { metadata: { withVideo } });
+                if (call) setupMediaCall(call, state.activeChat, withVideo);
+            } catch (e) { showToast('Media permissions required.', 'error'); }
         }
 
         function handleIncomingCall(call) {
@@ -1263,163 +877,128 @@
             document.getElementById('incoming-call-modal').classList.add('hidden');
             const caller = call.peer.replace(PEER_PREFIX, '').toLowerCase();
             const withVideo = call.metadata?.withVideo !== false;
-
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
                 state.localStream = stream;
-                state.isMicMuted = false;
-                state.isCamOff = !withVideo;
-
                 call.answer(stream);
                 await selectChat(caller);
                 setupMediaCall(call, caller, withVideo);
-            } catch (err) {
-                showToast('Failed to access media devices.', 'error');
-                call.close();
-            }
+            } catch (e) { call.close(); }
             state.incomingCall = null;
         }
 
         function rejectIncomingCall() {
-            if (state.incomingCall) {
-                state.incomingCall.close();
-                state.incomingCall = null;
-            }
+            if (state.incomingCall) { state.incomingCall.close(); state.incomingCall = null; }
             document.getElementById('incoming-call-modal').classList.add('hidden');
         }
 
         function setupMediaCall(call, peerName, withVideo) {
             if (state.currentCall) state.currentCall.close();
             state.currentCall = call;
+            const container = document.getElementById('call-container');
+            const grid = document.getElementById('call-video-grid');
+            container.classList.remove('hidden');
+            grid.innerHTML = '';
 
-            const callContainer = document.getElementById('call-container');
-            const localVideo = document.getElementById('local-video');
-            const remoteVideo = document.getElementById('remote-video');
+            const localBox = document.createElement('div');
+            localBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg';
+            localBox.innerHTML = `<video id="local-video" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video><span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You</span>`;
+            grid.appendChild(localBox);
+            document.getElementById('local-video').srcObject = state.localStream;
 
-            callContainer.classList.remove('hidden');
-            document.getElementById('remote-video-label').textContent = `@${peerName}`;
-            document.getElementById('remote-call-name').textContent = `@${peerName}`;
-            document.getElementById('remote-call-avatar').textContent = peerName[0].toUpperCase();
-
-            localVideo.srcObject = state.localStream;
-            updateCallMediaPlaceholders(withVideo);
+            const remoteBox = document.createElement('div');
+            remoteBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex items-center justify-center border border-discord-hover shadow-lg';
+            remoteBox.innerHTML = `<video id="remote-video" autoplay playsinline class="w-full h-full object-cover"></video><span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">@${peerName}</span>`;
+            grid.appendChild(remoteBox);
 
             call.on('stream', (remoteStream) => {
-                remoteVideo.srcObject = remoteStream;
-                remoteVideo.muted = false;
-                remoteVideo.volume = 1.0;
-                remoteVideo.play().catch(() => {});
-                const hasRemoteVideo = remoteStream.getVideoTracks().length > 0;
-                document.getElementById('remote-audio-placeholder').classList.toggle('hidden', hasRemoteVideo);
-                document.getElementById('remote-audio-placeholder').classList.toggle('flex', !hasRemoteVideo);
+                const rVideo = document.getElementById('remote-video');
+                if (rVideo) { rVideo.srcObject = remoteStream; rVideo.play().catch(() => {}); }
             });
-
-            call.on('close', () => endActiveCall(false));
-            call.on('error', () => endActiveCall(false));
+            call.on('close', () => endActiveCall());
         }
 
-        function endActiveCall(notify = true) {
-            stopScreenShare();
-            if (state.currentCall) {
-                state.currentCall.close();
-                state.currentCall = null;
-            }
-            stopLocalTracks();
+        async function joinVoiceChannel(serverId, channelId) {
+            state.activeVoiceChannel = { serverId, channelId };
+            const container = document.getElementById('call-container');
+            const grid = document.getElementById('call-video-grid');
+            container.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                state.localStream = stream;
+                const localBox = document.createElement('div');
+                localBox.className = 'relative bg-discord-darker rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center border border-discord-hover shadow-lg';
+                localBox.innerHTML = `<div class="w-20 h-20 rounded-full bg-discord-blurple flex items-center justify-center text-white text-2xl font-bold mb-2">${state.currentUser.username[0].toUpperCase()}</div><span class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md">You (Voice Channel)</span>`;
+                grid.appendChild(localBox);
+                showToast('Joined voice channel!', 'success');
+            } catch (e) { showToast('Microphone access required for voice channels.', 'error'); }
+        }
+
+        function endActiveCall() {
+            if (state.currentCall) { state.currentCall.close(); state.currentCall = null; }
+            if (state.localStream) { state.localStream.getTracks().forEach(t => t.stop()); state.localStream = null; }
+            state.activeVoiceChannel = null;
             document.getElementById('call-container').classList.add('hidden');
-            document.getElementById('local-video').srcObject = null;
-            document.getElementById('remote-video').srcObject = null;
-            if (notify) showToast('Call ended.', 'info');
+            showToast('Disconnected from call.', 'info');
         }
 
-        function stopLocalTracks() {
-            if (state.localStream) {
-                state.localStream.getTracks().forEach(t => t.stop());
-                state.localStream = null;
+        async function toggleScreenShare() {
+            if (!state.currentCall && !state.activeVoiceChannel) return;
+            if (!state.isScreenSharing) {
+                try {
+                    const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    state.screenStream = screenStream;
+                    state.isScreenSharing = true;
+                    const track = screenStream.getVideoTracks()[0];
+                    if (state.currentCall?.peerConnection) {
+                        const sender = state.currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                        if (sender) sender.replaceTrack(track);
+                    }
+                    track.onended = () => stopScreenShare();
+                    showToast('Screen sharing started', 'success');
+                } catch (e) {}
+            } else { stopScreenShare(); }
+        }
+
+        function stopScreenShare() {
+            if (!state.isScreenSharing) return;
+            state.isScreenSharing = false;
+            if (state.screenStream) { state.screenStream.getTracks().forEach(t => t.stop()); state.screenStream = null; }
+            if (state.localStream && state.currentCall?.peerConnection) {
+                const track = state.localStream.getVideoTracks()[0];
+                const sender = state.currentCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                if (sender && track) sender.replaceTrack(track);
             }
         }
 
-        function updateCallMediaPlaceholders(hasLocalVideo) {
-            const localPlaceholder = document.getElementById('local-audio-placeholder');
-            localPlaceholder.classList.toggle('hidden', hasLocalVideo);
-            localPlaceholder.classList.toggle('flex', !hasLocalVideo);
-            const camBtn = document.getElementById('toggle-cam-btn');
-            camBtn.innerHTML = hasLocalVideo ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash text-discord-red"></i>';
-        }
-
-        // ==========================================
-        // 4. MESSAGING & SERVERS
-        // ==========================================
+        // MESSAGES & SERVERS
         async function sendMessage(contentType, content, fileName = null) {
             if (!content) return;
-
             if (state.activeView === 'server') {
                 if (!state.activeServerId || !state.activeChannelId) return;
                 const server = state.servers.find(s => s.serverId === state.activeServerId);
                 if (!server) return;
-
                 const chatKey = `srv_${server.serverId}_${state.activeChannelId}`;
-                const msgObj = {
-                    id: `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                    chatWith: chatKey,
-                    sender: state.currentUser.username,
-                    contentType,
-                    content,
-                    fileName,
-                    timestamp: Date.now()
-                };
-
+                const msgObj = { id: `${Date.now()}`, chatWith: chatKey, sender: state.currentUser.username, contentType, content, fileName, timestamp: Date.now() };
                 await dbSaveMessage(msgObj);
                 appendMessageToUI(msgObj, server);
-
-                const payload = {
-                    type: 'server-message',
-                    id: msgObj.id,
-                    serverId: server.serverId,
-                    channelId: state.activeChannelId,
-                    from: state.currentUser.username,
-                    contentType,
-                    content,
-                    fileName,
-                    timestamp: msgObj.timestamp
-                };
-
+                const payload = { type: 'server-message', id: msgObj.id, serverId: server.serverId, channelId: state.activeChannelId, from: state.currentUser.username, contentType, content, fileName, timestamp: msgObj.timestamp };
                 if (state.localChannel) state.localChannel.postMessage(payload);
-                server.members.forEach(m => {
-                    if (m !== state.currentUser.username) sendToPeerUser(m, payload);
-                });
+                server.members.forEach(m => { if (m !== state.currentUser.username) sendToPeerUser(m, payload); });
                 checkQuestProgress('message');
                 return;
             }
 
             if (!state.activeChat) return;
             const friend = state.activeChat;
-
-            const msgObj = {
-                id: `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                chatWith: friend,
-                sender: state.currentUser.username,
-                contentType,
-                content,
-                fileName,
-                timestamp: Date.now()
-            };
-
+            const msgObj = { id: `${Date.now()}`, chatWith: friend, sender: state.currentUser.username, contentType, content, fileName, timestamp: Date.now() };
             await dbSaveContact(friend);
             await dbSaveMessage(msgObj);
             appendMessageToUI(msgObj);
             await refreshContactsList();
-
-            const payload = {
-                type: 'chat-message',
-                id: msgObj.id,
-                from: state.currentUser.username,
-                to: friend,
-                contentType: msgObj.contentType,
-                content: msgObj.content,
-                fileName: msgObj.fileName,
-                timestamp: msgObj.timestamp
-            };
-
+            const payload = { type: 'chat-message', id: msgObj.id, from: state.currentUser.username, to: friend, contentType, content, fileName, timestamp: msgObj.timestamp };
             if (state.localChannel) state.localChannel.postMessage(payload);
             sendToPeerUser(friend, payload);
             checkQuestProgress('message');
@@ -1431,66 +1010,27 @@
             let conn = state.connections[target];
             if (!conn || !conn.open) conn = connectToPeer(target, true);
             if (conn && conn.open) conn.send(payload);
-            else if (conn) conn.on('open', () => conn.send(payload));
         }
 
         async function editMessagePrompt(msg) {
-            const now = Date.now();
-            const oneHour = 3600 * 1000;
-            if (now - msg.timestamp > oneHour) {
-                showToast('Cannot edit messages older than 1 hour.', 'error');
-                return;
-            }
-            const newContent = prompt('Edit your message:', msg.content);
-            if (newContent === null || !newContent.trim() || newContent === msg.content) return;
-
+            if (Date.now() - msg.timestamp > 3600 * 1000) { showToast('Cannot edit messages older than 1 hour.', 'error'); return; }
+            const newContent = prompt('Edit message:', msg.content);
+            if (!newContent || newContent === msg.content) return;
             msg.content = newContent.trim();
             msg.edited = true;
             await dbSaveMessage(msg);
             reloadActiveChatMessages();
-
-            const payload = {
-                type: 'message-edit',
-                id: msg.id,
-                from: state.currentUser.username,
-                to: state.activeView === 'dm' ? state.activeChat : null,
-                newContent: msg.content
-            };
+            const payload = { type: 'message-edit', id: msg.id, from: state.currentUser.username, to: state.activeView === 'dm' ? state.activeChat : null, newContent: msg.content };
             if (state.localChannel) state.localChannel.postMessage(payload);
             if (state.activeView === 'dm') sendToPeerUser(state.activeChat, payload);
-            else {
-                const server = state.servers.find(s => s.serverId === state.activeServerId);
-                if (server) server.members.forEach(m => { if (m !== state.currentUser.username) sendToPeerUser(m, payload); });
-            }
         }
 
         async function deleteMessageAction(msg) {
-            const isMe = msg.sender === state.currentUser.username;
-            let canModDelete = false;
-            if (state.activeView === 'server') {
-                const server = state.servers.find(s => s.serverId === state.activeServerId);
-                if (server && isServerModOrOwner(server, state.currentUser.username)) canModDelete = true;
-            }
-
-            if (!isMe && !canModDelete) {
-                showToast('You can only delete your own messages or moderate server messages.', 'error');
-                return;
-            }
-
             await dbDeleteMessage(msg.id);
             reloadActiveChatMessages();
-
-            const payload = {
-                type: 'message-delete',
-                id: msg.id,
-                to: state.activeView === 'dm' ? state.activeChat : null
-            };
+            const payload = { type: 'message-delete', id: msg.id, to: state.activeView === 'dm' ? state.activeChat : null };
             if (state.localChannel) state.localChannel.postMessage(payload);
             if (state.activeView === 'dm') sendToPeerUser(state.activeChat, payload);
-            else {
-                const server = state.servers.find(s => s.serverId === state.activeServerId);
-                if (server) server.members.forEach(m => { if (m !== state.currentUser.username) sendToPeerUser(m, payload); });
-            }
         }
 
         async function reloadActiveChatMessages() {
@@ -1509,299 +1049,105 @@
             }
         }
 
-        function classifyTextAndSend(rawText) {
-            const trimmed = rawText.trim();
-            if (!trimmed) return;
-            const isSingleUrl = /^https?:\/\/[^\s]+$/i.test(trimmed);
-            if (isSingleUrl) {
-                if (/\.(gif)(\?.*)?$/i.test(trimmed) || trimmed.includes('giphy.com/media')) { sendMessage('gif', trimmed); return; }
-                if (/\.(png|jpg|jpeg|webp|svg)(\?.*)?$/i.test(trimmed)) { sendMessage('image', trimmed); return; }
-                if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed)) { sendMessage('video', trimmed); return; }
-            }
-            sendMessage('text', trimmed);
-        }
-
-        function handleFileUpload(file) {
-            if (!file || file.size > 15 * 1024 * 1024) {
-                showToast('File must be under 15MB.', 'error');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                if (file.type.startsWith('image/')) sendMessage(file.type === 'image/gif' ? 'gif' : 'image', dataUrl, file.name);
-                else if (file.type.startsWith('video/')) sendMessage('video', dataUrl, file.name);
-                else sendMessage('file', dataUrl, file.name);
-            };
-            reader.readAsDataURL(file);
-        }
-
         function formatTextWithLinks(text) {
             const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            let youtubeEmbed = '';
-            const linkedText = escaped.replace(urlRegex, (url) => {
-                const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                if (ytMatch && !youtubeEmbed) {
-                    youtubeEmbed = `<div class="mt-2 max-w-md rounded-xl overflow-hidden aspect-video"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe></div>`;
-                }
-                return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline break-all">${url}</a>`;
-            });
-            return `<p class="text-sm text-discord-text whitespace-pre-wrap break-words leading-relaxed">${linkedText}</p>${youtubeEmbed}`;
+            return `<p class="text-sm text-discord-text whitespace-pre-wrap break-words leading-relaxed">${escaped}</p>`;
         }
 
         async function appendMessageToUI(msg, serverContext = null) {
             const container = document.getElementById('messages-container');
             const isMe = msg.sender === state.currentUser.username;
             const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
             let senderUser = isMe ? state.currentUser : (await dbGetUser(msg.sender) || { username: msg.sender, activeEffect: null, avatarUrl: null });
-            let senderColor = isMe ? '#ffffff' : '#34d399';
+            
             let nameClass = 'font-semibold text-sm cursor-pointer profile-trigger hover:underline';
             if (senderUser.activeEffect === 'fx_rainbow') nameClass += ' rainbow-text';
             else if (senderUser.activeEffect === 'fx_sparkle') nameClass += ' animate-sparkle';
 
-            let roleBadgeHTML = '';
-            if (serverContext) {
-                const topRole = getMemberTopRole(serverContext, msg.sender);
-                if (topRole) {
-                    senderColor = topRole.color;
-                    roleBadgeHTML = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-discord-darkest border border-white/10" style="color:${topRole.color}">${topRole.name}</span>`;
-                }
-            }
-
-            if (senderUser.activeEffect === 'fx_vip') {
-                roleBadgeHTML += ` <span class="text-[10px] text-amber-400 font-bold px-1.5 py-0.5 bg-amber-500/10 rounded">👑 VIP</span>`;
-            }
-
             let avatarHTML = '';
             let avatarClass = `w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 mt-0.5 cursor-pointer profile-trigger overflow-hidden bg-cover bg-center ${senderUser.activeEffect === 'fx_rainbow_border' ? 'rainbow-border' : ''}`;
-            if (senderUser.avatarUrl) {
-                avatarHTML = `<div class="${avatarClass}" style="background-image: url('${senderUser.avatarUrl}')" data-user="${msg.sender}"></div>`;
-            } else {
-                avatarHTML = `<div class="${avatarClass} ${isMe ? 'bg-discord-blurple' : 'bg-emerald-600'}" data-user="${msg.sender}">${msg.sender[0].toUpperCase()}</div>`;
-            }
+            if (senderUser.avatarUrl) avatarHTML = `<div class="${avatarClass}" style="background-image: url('${senderUser.avatarUrl}')" data-user="${msg.sender}"></div>`;
+            else avatarHTML = `<div class="${avatarClass} ${isMe ? 'bg-discord-blurple' : 'bg-emerald-600'}" data-user="${msg.sender}">${msg.sender[0].toUpperCase()}</div>`;
 
             let bodyHTML = '';
             if (msg.contentType === 'text') bodyHTML = formatTextWithLinks(msg.content);
-            else if (msg.contentType === 'gif' || msg.contentType === 'image') bodyHTML = `<div class="mt-1"><img src="${msg.content}" class="max-w-xs sm:max-w-sm max-h-72 rounded-xl object-contain bg-discord-darkest border border-discord-darker"></div>`;
-            else if (msg.contentType === 'video') bodyHTML = `<div class="mt-1"><video src="${msg.content}" controls class="max-w-xs sm:max-w-md max-h-80 rounded-xl bg-black border border-discord-darker"></video></div>`;
-            else if (msg.contentType === 'file') bodyHTML = `<a href="${msg.content}" download="${msg.fileName || 'download'}" class="mt-1 inline-flex items-center gap-3 bg-discord-darker border border-discord-darkest px-4 py-3 rounded-xl"><i class="fa-solid fa-file-arrow-down text-discord-blurple text-xl"></i><div><div class="text-sm font-medium text-white">${msg.fileName || 'Attachment'}</div><div class="text-xs text-discord-muted">Click to download</div></div></a>`;
-
-            const editedTag = msg.edited ? `<span class="text-[10px] text-discord-muted ml-1">(edited)</span>` : '';
+            else if (msg.contentType === 'gif' || msg.contentType === 'image') bodyHTML = `<div class="mt-1"><img src="${msg.content}" class="max-w-xs rounded-xl bg-discord-darkest border border-discord-darker"></div>`;
+            else if (msg.contentType === 'video') bodyHTML = `<div class="mt-1"><video src="${msg.content}" controls class="max-w-xs rounded-xl bg-black"></video></div>`;
+            else bodyHTML = `<a href="${msg.content}" download class="mt-1 inline-flex items-center gap-3 bg-discord-darker px-4 py-3 rounded-xl"><i class="fa-solid fa-file text-discord-blurple"></i><span>${msg.fileName || 'File'}</span></a>`;
 
             const wrapper = document.createElement('div');
             wrapper.className = 'group relative flex items-start gap-3 hover:bg-discord-darker/40 -mx-2 px-2 py-1.5 rounded-lg transition';
             wrapper.innerHTML = `
                 ${avatarHTML}
                 <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="${nameClass}" data-user="${msg.sender}" style="color:${senderUser.activeEffect === 'fx_rainbow' ? 'inherit' : senderColor}">${msg.sender}</span>
-                        ${roleBadgeHTML}
-                        <span class="text-[11px] text-discord-muted">${timeStr} ${editedTag}</span>
-                    </div>
+                    <div class="flex items-center gap-2"><span class="${nameClass}" data-user="${msg.sender}">${msg.sender}</span><span class="text-[11px] text-discord-muted">${timeStr} ${msg.edited ? '(edited)' : ''}</span></div>
                     ${bodyHTML}
                 </div>
                 <div class="hidden group-hover:flex items-center gap-1 absolute right-2 top-2 bg-discord-darker border border-discord-darkest rounded-lg px-2 py-1 shadow">
-                    ${isMe ? '<button class="edit-msg-btn text-discord-muted hover:text-white text-xs px-1" title="Edit"><i class="fa-solid fa-pen"></i></button>' : ''}
-                    <button class="delete-msg-btn text-discord-muted hover:text-discord-red text-xs px-1" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    ${isMe ? '<button class="edit-msg-btn text-discord-muted hover:text-white text-xs px-1"><i class="fa-solid fa-pen"></i></button>' : ''}
+                    <button class="delete-msg-btn text-discord-muted hover:text-discord-red text-xs px-1"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `;
-
-            wrapper.querySelectorAll('.profile-trigger').forEach(el => {
-                el.onclick = () => openUserProfileModal(el.getAttribute('data-user'));
-            });
+            wrapper.querySelectorAll('.profile-trigger').forEach(el => el.onclick = () => openUserProfileModal(el.getAttribute('data-user')));
             if (wrapper.querySelector('.edit-msg-btn')) wrapper.querySelector('.edit-msg-btn').onclick = () => editMessagePrompt(msg);
             wrapper.querySelector('.delete-msg-btn').onclick = () => deleteMessageAction(msg);
-
             container.appendChild(wrapper);
             container.scrollTop = container.scrollHeight;
         }
 
-        // ==========================================
-        // 4B. SERVERS & ROLES
-        // ==========================================
         async function createServer(name, description, isPublic) {
-            const serverId = `srv-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`;
+            const serverId = `srv-${Date.now().toString(36)}`;
             const me = state.currentUser.username;
             const serverObj = {
-                serverId,
-                name: name.trim(),
-                description: description.trim() || 'A PeerCord community',
-                isPublic,
-                hostUsername: me,
-                channels: [{ id: 'ch-general', name: 'general' }, { id: 'ch-media', name: 'media' }],
-                roles: [{ id: 'role-owner', name: 'Owner', color: '#f59e0b' }, { id: 'role-mod', name: 'Moderator', color: '#3b82f6' }, { id: 'role-member', name: 'Member', color: '#949ba4' }],
-                members: [me],
-                bannedMembers: [],
-                mutedMembers: {},
-                memberRoles: { [me]: ['role-owner'] },
-                auditLog: [`${me} created the server.`]
+                serverId, name: name.trim(), description: description.trim() || 'P2P Server', isPublic, hostUsername: me,
+                channels: [{ id: 'ch-general', name: 'general', type: 'text' }],
+                voiceChannels: [{ id: 'vch-lounge', name: 'Lounge', type: 'voice' }],
+                roles: [{ id: 'role-owner', name: 'Owner', color: '#f59e0b' }], members: [me], bannedMembers: [], mutedMembers: {},
+                memberRoles: { [me]: ['role-owner'] }, auditLog: [`${me} created server.`]
             };
-
             await dbSaveServer(serverObj);
+            state.discoveredServers[serverId] = serverObj;
             await refreshServersList();
             await selectServer(serverId);
             broadcastSyncState();
-            checkQuestProgress('quest_join');
-            showToast(`Server "${serverObj.name}" created!`, 'success');
+            showToast('Server created!', 'success');
         }
 
         async function joinServer(serverMeta) {
             const me = state.currentUser.username;
-            if (serverMeta.bannedMembers && serverMeta.bannedMembers.includes(me)) {
-                showToast('You are banned from this server.', 'error');
-                return;
-            }
-
+            if (serverMeta.bannedMembers?.includes(me)) { showToast('Banned from this server.', 'error'); return; }
             let existing = state.servers.find(s => s.serverId === serverMeta.serverId);
             if (!existing) {
                 const members = Array.from(new Set([...(serverMeta.members || [serverMeta.hostUsername]), me]));
-                const memberRoles = { ...(serverMeta.memberRoles || {}) };
-                if (!memberRoles[me]) {
-                    const defaultRole = serverMeta.roles?.find(r => r.name === 'Member') || serverMeta.roles?.[0];
-                    memberRoles[me] = defaultRole ? [defaultRole.id] : [];
-                }
-                existing = { ...serverMeta, members, memberRoles };
+                existing = { ...serverMeta, members };
                 await dbSaveServer(existing);
             }
-
-            if (existing.hostUsername !== me) {
-                const joinPayload = { type: 'server-join-request', serverId: existing.serverId, host: existing.hostUsername, from: me };
-                if (state.localChannel) state.localChannel.postMessage(joinPayload);
-                sendToPeerUser(existing.hostUsername, joinPayload);
-            }
-
             await refreshServersList();
             await selectServer(existing.serverId);
-            checkQuestProgress('quest_join');
-            showToast(`Joined "${existing.name}"!`, 'success');
+            showToast('Joined server!', 'success');
         }
 
-        async function handlePeerJoinServerRequest(serverId, joinerUsername) {
-            const server = state.servers.find(s => s.serverId === serverId);
-            if (!server) return;
-            const joiner = joinerUsername.toLowerCase();
-            if (server.bannedMembers?.includes(joiner)) return;
-
-            if (!server.members.includes(joiner)) {
-                server.members.push(joiner);
-                const memberRole = server.roles.find(r => r.name === 'Member');
-                if (memberRole) server.memberRoles[joiner] = [memberRole.id];
-                server.auditLog.unshift(`@${joiner} joined the server.`);
-                await dbSaveServer(server);
-            }
-            syncServerToAllMembers(server);
-            if (state.activeView === 'server' && state.activeServerId === serverId) renderServerMembers(server);
-        }
-
-        function syncServerToAllMembers(server) {
-            const payload = { type: 'server-sync', server };
-            if (state.localChannel) state.localChannel.postMessage(payload);
-            server.members.forEach(m => { if (m !== state.currentUser.username) sendToPeerUser(m, payload); });
-        }
-
-        async function handleIncomingServerSync(incomingSrv) {
-            const localSrv = state.servers.find(s => s.serverId === incomingSrv.serverId);
-            if (!localSrv) return;
-            if (incomingSrv.bannedMembers?.includes(state.currentUser.username)) {
-                state.servers = state.servers.filter(s => s.serverId !== incomingSrv.serverId);
-                await refreshServersList();
-                switchToDMView();
-                showToast('You have been banned from this server.', 'error');
-                return;
-            }
-            const updated = { ...localSrv, ...incomingSrv };
-            await dbSaveServer(updated);
-            await refreshServersList();
-            if (state.activeView === 'server' && state.activeServerId === updated.serverId) {
-                renderServerChannels(updated);
-                renderServerMembers(updated);
-            }
-        }
-
-        async function handleIncomingServerMessage(data) {
-            const server = state.servers.find(s => s.serverId === data.serverId);
-            if (!server) return;
-            const chatKey = `srv_${server.serverId}_${data.channelId}`;
-            const msgRecord = {
-                id: data.id || `${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-                chatWith: chatKey,
-                sender: data.from,
-                contentType: data.contentType,
-                content: data.content,
-                fileName: data.fileName || null,
-                timestamp: data.timestamp || Date.now()
-            };
-            await dbSaveMessage(msgRecord);
-            if (state.activeView === 'server' && state.activeServerId === server.serverId && state.activeChannelId === data.channelId) {
-                appendMessageToUI(msgRecord, server);
-            } else {
-                showToast(`#${data.channelId} in ${server.name}: @${data.from}`, 'info');
-            }
-        }
-
-        function isServerModOrOwner(server, username) {
-            if (server.hostUsername === username) return true;
-            const roleIds = server.memberRoles?.[username] || [];
-            return roleIds.some(rid => {
-                const r = server.roles.find(role => role.id === rid);
-                return r && (r.name === 'Owner' || r.name === 'Moderator');
-            });
-        }
-
-        function getMemberTopRole(server, username) {
-            const roleIds = server.memberRoles?.[username] || [];
-            if (roleIds.length === 0) return null;
-            return server.roles.find(r => r.id === roleIds[0]) || null;
-        }
-
-        // ==========================================
-        // 5. PROFILE, SHOP & QUESTS SYSTEM
-        // ==========================================
+        // PROFILE, SHOP & QUESTS
         async function openUserProfileModal(username) {
-            const target = username.toLowerCase();
-            let user = await dbGetUser(target);
-            if (!user) {
-                user = { username: target, pronouns: 'Not specified', bio: 'No profile details saved locally.', activeEffect: null, avatarUrl: null, bannerUrl: null };
-            }
-
+            let user = await dbGetUser(username) || { username, pronouns: '', bio: 'No bio.', activeEffect: null, avatarUrl: null, bannerUrl: null };
             document.getElementById('profile-username-title').textContent = `@${user.username}`;
-            document.getElementById('profile-pronouns').textContent = `Pronouns: ${user.pronouns || 'Not specified'}`;
-            document.getElementById('profile-bio-display').textContent = user.bio || 'No bio provided yet.';
-
+            document.getElementById('profile-pronouns').textContent = `Pronouns: ${user.pronouns || 'None'}`;
+            document.getElementById('profile-bio-display').textContent = user.bio || 'None';
             const avatarBox = document.getElementById('profile-avatar-box');
-            if (user.avatarUrl) {
-                avatarBox.style.backgroundImage = `url('${user.avatarUrl}')`;
-                avatarBox.textContent = '';
-            } else {
-                avatarBox.style.backgroundImage = 'none';
-                avatarBox.textContent = user.username[0].toUpperCase();
-            }
-
+            if (user.avatarUrl) { avatarBox.style.backgroundImage = `url('${user.avatarUrl}')`; avatarBox.textContent = ''; }
+            else { avatarBox.style.backgroundImage = 'none'; avatarBox.textContent = user.username[0].toUpperCase(); }
             const bannerBox = document.getElementById('profile-banner-box');
             if (user.bannerUrl) bannerBox.style.backgroundImage = `url('${user.bannerUrl}')`;
-            else if (user.activeEffect === 'fx_neon_banner') bannerBox.style.backgroundImage = 'linear-gradient(to right, #ec4899, #8b5cf6, #3b82f6)';
-            else bannerBox.style.backgroundImage = 'linear-gradient(to right, #6366f1, #3b82f6, #10b981)';
-
-            const effectBadge = document.getElementById('profile-effect-badge');
-            if (user.activeEffect === 'fx_sparkle') effectBadge.textContent = '✨ Sparkle Aura';
-            else if (user.activeEffect === 'fx_rainbow') effectBadge.textContent = '🌈 Rainbow Gradient';
-            else if (user.activeEffect === 'fx_vip') effectBadge.textContent = '👑 VIP Golden Crown';
-            else if (user.activeEffect === 'fx_neon_banner') effectBadge.textContent = '🌌 Cyber Neon Banner';
-            else if (user.activeEffect === 'fx_rainbow_border') effectBadge.textContent = '⚡ Rainbow Avatar Aura';
-            else effectBadge.textContent = 'No Effect';
-
+            else bannerBox.style.backgroundImage = 'linear-gradient(to right, #6366f1, #3b82f6)';
+            
             const isSelf = user.username === state.currentUser.username;
-            const editSec = document.getElementById('profile-edit-section');
-            editSec.classList.toggle('hidden', !isSelf);
+            document.getElementById('profile-edit-section').classList.toggle('hidden', !isSelf);
             if (isSelf) {
                 document.getElementById('edit-avatar-url').value = user.avatarUrl || '';
                 document.getElementById('edit-banner-url').value = user.bannerUrl || '';
                 document.getElementById('edit-pronouns-input').value = user.pronouns || '';
                 document.getElementById('edit-bio-input').value = user.bio || '';
             }
-
             document.getElementById('profile-modal').classList.remove('hidden');
         }
 
@@ -1810,24 +1156,14 @@
             state.currentUser.bannerUrl = document.getElementById('edit-banner-url').value.trim();
             state.currentUser.pronouns = document.getElementById('edit-pronouns-input').value.trim();
             state.currentUser.bio = document.getElementById('edit-bio-input').value.trim();
-
-            const fileInput = document.getElementById('edit-avatar-file');
-            if (fileInput.files?.[0]) {
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    state.currentUser.avatarUrl = e.target.result;
-                    await dbSaveUser(state.currentUser);
-                    applyUserUIChanges();
-                    showToast('Profile updated!', 'success');
-                    document.getElementById('profile-modal').classList.add('hidden');
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-                return;
-            }
-
             await dbSaveUser(state.currentUser);
             applyUserUIChanges();
-            showToast('Profile updated!', 'success');
+            
+            const payload = { type: 'profile-update', user: state.currentUser };
+            if (state.localChannel) state.localChannel.postMessage(payload);
+            Object.keys(state.connections).forEach(p => sendToPeerUser(p, payload));
+
+            showToast('Profile updated & synced!', 'success');
             document.getElementById('profile-modal').classList.add('hidden');
         }
 
@@ -1838,49 +1174,24 @@
             if (state.currentUser.avatarUrl) {
                 myAvatar.style.backgroundImage = `url('${state.currentUser.avatarUrl}')`;
                 myAvatar.style.backgroundSize = 'cover';
-                myAvatar.style.backgroundPosition = 'center';
                 myAvatar.textContent = '';
-            } else {
-                myAvatar.style.backgroundImage = 'none';
-                myAvatar.textContent = state.currentUser.username[0].toUpperCase();
-            }
+            } else { myAvatar.style.backgroundImage = 'none'; myAvatar.textContent = state.currentUser.username[0].toUpperCase(); }
         }
 
-        function checkDailyQuestReset() {
-            const now = Date.now();
-            const lastReset = state.currentUser.dailyQuestTimestamp || 0;
-            const oneDay = 24 * 3600 * 1000;
-            if (now - lastReset > oneDay) {
-                state.currentUser.dailyQuestTimestamp = now;
-                state.currentUser.completedQuests = [];
-                dbSaveUser(state.currentUser);
-            }
-        }
-
-        function checkQuestProgress(actionType) {
-            checkDailyQuestReset();
+        function checkQuestProgress(action) {
             const completed = state.currentUser.completedQuests || [];
-            if (actionType === 'message' && !completed.includes('q1')) {
+            if (action === 'message' && !completed.includes('q1')) {
                 completed.push('q1');
                 state.currentUser.completedQuests = completed;
                 state.currentUser.coins = (state.currentUser.coins || 0) + 25;
                 dbSaveUser(state.currentUser);
-                updateCoinsDisplay();
-                showToast('Quest Completed: Send a message! (+25 Coins)', 'success');
-            } else if (actionType === 'quest_join' && !completed.includes('q2')) {
-                completed.push('q2');
-                state.currentUser.completedQuests = completed;
-                state.currentUser.coins = (state.currentUser.coins || 0) + 50;
-                dbSaveUser(state.currentUser);
-                updateCoinsDisplay();
-                showToast('Quest Completed: Community Explorer! (+50 Coins)', 'success');
+                document.getElementById('my-coins-count').textContent = state.currentUser.coins;
+                showToast('Quest complete: +25 Coins!', 'success');
             }
         }
 
         function renderShopAndQuests() {
-            checkDailyQuestReset();
             document.getElementById('shop-coins-display').textContent = state.currentUser.coins || 0;
-
             const itemsContainer = document.getElementById('shop-content-items');
             itemsContainer.innerHTML = '';
             SHOP_ITEMS.forEach(item => {
@@ -1888,205 +1199,85 @@
                 const active = state.currentUser.activeEffect === item.id;
                 const card = document.createElement('div');
                 card.className = 'bg-discord-darker border border-discord-darkest rounded-xl p-4 flex flex-col justify-between gap-3';
-                card.innerHTML = `
-                    <div>
-                        <h4 class="font-bold text-white mb-1">${item.name}</h4>
-                        <p class="text-xs text-discord-muted">${item.desc}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-discord-darkest">
-                        <span class="text-xs font-bold text-amber-400">🪙 ${item.cost} Coins</span>
-                        <div class="flex gap-2">
-                            <button class="preview-btn px-2.5 py-1.5 rounded-lg text-xs bg-discord-hover text-white transition">Preview</button>
-                            <button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                                active ? 'bg-discord-green text-white' : owned ? 'bg-discord-hover text-white' : 'bg-discord-blurple hover:bg-discord-blurpleHover text-white'
-                            }">${active ? 'Equipped' : owned ? 'Equip' : 'Buy'}</button>
-                        </div>
-                    </div>
-                `;
-                card.querySelector('.preview-btn').onclick = () => {
-                    state.currentUser.activeEffect = item.id;
-                    applyUserUIChanges();
-                    showToast(`Previewing ${item.name}`, 'info');
-                };
+                card.innerHTML = `<div><h4 class="font-bold text-white mb-1">${item.name}</h4><p class="text-xs text-discord-muted">${item.desc}</p></div><div class="flex items-center justify-between pt-2 border-t border-discord-darkest"><span class="text-xs font-bold text-amber-400">🪙 ${item.cost}</span><button class="buy-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${active ? 'bg-discord-green text-white' : owned ? 'bg-discord-hover text-white' : 'bg-discord-blurple text-white'}">${active ? 'Equipped' : owned ? 'Equip' : 'Buy'}</button></div>`;
                 card.querySelector('.buy-btn').onclick = async () => {
                     if (!owned && !active) {
-                        if ((state.currentUser.coins || 0) < item.cost) {
-                            showToast('Not enough coins!', 'error');
-                            return;
-                        }
+                        if ((state.currentUser.coins || 0) < item.cost) { showToast('Not enough coins!', 'error'); return; }
                         state.currentUser.coins -= item.cost;
                         if (!state.currentUser.unlockedEffects) state.currentUser.unlockedEffects = [];
                         state.currentUser.unlockedEffects.push(item.id);
                     }
                     state.currentUser.activeEffect = item.id;
                     await dbSaveUser(state.currentUser);
-                    updateCoinsDisplay();
                     applyUserUIChanges();
                     renderShopAndQuests();
-                    showToast(`Equipped ${item.name}!`, 'success');
+                    showToast(`Equipped ${item.name}`, 'success');
                 };
                 itemsContainer.appendChild(card);
             });
-
-            const questsContainer = document.getElementById('shop-content-quests');
-            questsContainer.innerHTML = '';
-            const completed = state.currentUser.completedQuests || [];
-            const quests = [
-                { id: 'q1', title: '💬 Social Butterfly', desc: 'Send a message in any chat or server channel today.', reward: 25 },
-                { id: 'q2', title: '🌐 Community Explorer', desc: 'Discover and join a public P2P server.', reward: 50 }
-            ];
-
-            quests.forEach(q => {
-                const isDone = completed.includes(q.id);
-                const qCard = document.createElement('div');
-                qCard.className = 'bg-discord-darker border border-discord-darkest rounded-xl p-4 flex items-center justify-between gap-3';
-                qCard.innerHTML = `
-                    <div>
-                        <h4 class="font-bold text-white text-sm">${q.title}</h4>
-                        <p class="text-xs text-discord-muted">${q.desc}</p>
-                        <span class="text-[11px] text-amber-400 font-bold mt-1 inline-block">Reward: 🪙 +${q.reward} Coins</span>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-lg text-xs font-semibold ${isDone ? 'bg-discord-green/20 text-discord-green' : 'bg-discord-darkest text-discord-muted'}">${isDone ? 'Completed' : 'Active'}</span>
-                `;
-                questsContainer.appendChild(qCard);
-            });
         }
 
-        function updateCoinsDisplay() {
-            document.getElementById('my-coins-count').textContent = state.currentUser.coins || 0;
-        }
-
-        // ==========================================
-        // 6. UI NAVIGATION & BROWSER LOGIN SELECT
-        // ==========================================
+        // BROWSER & NAVIGATION
         async function loadBrowserAccounts() {
             const users = await dbGetAllUsers();
             const container = document.getElementById('browser-accounts-container');
             const listEl = document.getElementById('browser-accounts-list');
             listEl.innerHTML = '';
-
-            if (users.length === 0) {
-                container.classList.add('hidden');
-                return;
-            }
-
+            if (users.length === 0) { container.classList.add('hidden'); return; }
             container.classList.remove('hidden');
             users.forEach(u => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'w-full flex items-center justify-between bg-discord-darkest hover:bg-discord-dark px-3 py-2 rounded-lg text-xs text-white transition';
                 btn.innerHTML = `<span class="font-semibold">@${u.username}</span><span class="text-discord-muted text-[10px]">Quick Login</span>`;
-                btn.onclick = async () => {
-                    await loginSuccess(u);
-                };
+                btn.onclick = () => loginSuccess(u);
                 listEl.appendChild(btn);
             });
         }
 
         async function loginSuccess(userObj) {
-            state.currentUser = {
-                coins: 50,
-                pronouns: '',
-                bio: '',
-                activeEffect: null,
-                unlockedEffects: [],
-                completedQuests: [],
-                dailyQuestTimestamp: Date.now(),
-                settings: { maxMessages: 200, maxAgeHours: 0 },
-                ...userObj
-            };
+            state.currentUser = { coins: 50, pronouns: '', bio: '', activeEffect: null, unlockedEffects: [], completedQuests: [], ...userObj };
             localStorage.setItem('peercord_session', userObj.username);
-            await pruneOldMessages();
-
             applyUserUIChanges();
-            updateCoinsDisplay();
-
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-
             await refreshContactsList();
             await refreshServersList();
             switchToDMView();
             initPeer(userObj.username);
         }
 
-        function logout() {
-            endActiveCall(false);
-            if (state.peer) { state.peer.destroy(); state.peer = null; }
-            if (state.localChannel) { state.localChannel.close(); state.localChannel = null; }
-            state.isLocalSandboxMode = false;
-            state.connections = {};
-            state.currentUser = null;
-            state.activeChat = null;
-            localStorage.removeItem('peercord_session');
-
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('auth-password').value = '';
-            loadBrowserAccounts();
-        }
-
         async function refreshContactsList() {
             state.contacts = await dbGetContacts();
             const listEl = document.getElementById('contacts-list');
             listEl.innerHTML = '';
-            if (state.contacts.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-discord-muted px-2 py-4 text-center">No DMs yet. Click Find/Add Friend.</p>`;
-                return;
-            }
-
+            if (state.contacts.length === 0) { listEl.innerHTML = `<p class="text-xs text-discord-muted px-2 py-4 text-center">No DMs yet.</p>`; return; }
             state.contacts.forEach(c => {
                 const isOnline = !!(state.connections[c.friendUsername] && state.connections[c.friendUsername].open);
-                const isActive = state.activeChat === c.friendUsername;
                 const btn = document.createElement('button');
-                btn.className = `w-full flex items-center gap-3 px-2.5 py-2 rounded-lg transition text-left ${isActive ? 'bg-discord-hover text-white' : 'text-discord-muted hover:bg-discord-hover/60 hover:text-discord-text'}`;
-                btn.innerHTML = `
-                    <div class="relative flex-shrink-0">
-                        <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
-                            ${c.friendUsername[0].toUpperCase()}
-                        </div>
-                        <span id="dot-${c.friendUsername}" class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-discord-green' : 'bg-gray-500'} border-2 border-discord-darker"></span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium truncate">${c.friendUsername}</div>
-                        <div id="status-text-${c.friendUsername}" class="text-[11px] text-discord-muted">${isOnline ? 'Online (P2P)' : 'Offline'}</div>
-                    </div>
-                `;
-                btn.onclick = () => { selectChat(c.friendUsername); closeMobileSidebar(); };
+                btn.className = `w-full flex items-center gap-3 px-2.5 py-2 rounded-lg transition text-left ${state.activeChat === c.friendUsername ? 'bg-discord-hover text-white' : 'text-discord-muted hover:bg-discord-hover/60'}`;
+                btn.innerHTML = `<div class="relative"><div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">${c.friendUsername[0].toUpperCase()}</div><span id="dot-${c.friendUsername}" class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-discord-green' : 'bg-gray-500'} border-2 border-discord-darker"></span></div><div class="flex-1 min-w-0"><div class="text-sm font-medium truncate">${c.friendUsername}</div><div id="status-text-${c.friendUsername}" class="text-[11px] text-discord-muted">${isOnline ? 'Online' : 'Offline'}</div></div>`;
+                btn.onclick = () => selectChat(c.friendUsername);
                 listEl.appendChild(btn);
             });
         }
 
         async function selectChat(friendUsername) {
-            const friend = friendUsername.toLowerCase();
             state.activeView = 'dm';
-            state.activeChat = friend;
+            state.activeChat = friendUsername.toLowerCase();
             state.activeServerId = null;
-
             document.getElementById('dm-sidebar-header').classList.remove('hidden');
             document.getElementById('dm-sidebar-body').classList.remove('hidden');
             document.getElementById('server-sidebar-header').classList.add('hidden');
             document.getElementById('server-sidebar-body').classList.add('hidden');
             document.getElementById('server-members-sidebar').classList.add('hidden');
             document.getElementById('toggle-members-btn').classList.add('hidden');
-
-            document.getElementById('active-chat-icon').className = 'fa-solid fa-at text-discord-muted text-lg';
-            document.getElementById('active-chat-name').textContent = friend;
-            const isOnline = !!(state.connections[friend] && state.connections[friend].open);
-            const statusBadge = document.getElementById('active-chat-status');
-            statusBadge.classList.remove('hidden');
-            statusBadge.textContent = isOnline ? 'Online' : 'Offline';
-            statusBadge.className = `text-xs px-2 py-0.5 rounded-full ${isOnline ? 'bg-discord-green/20 text-discord-green' : 'bg-discord-darkest text-discord-muted'}`;
-
+            document.getElementById('active-chat-name').textContent = friendUsername;
             document.getElementById('call-action-buttons').classList.remove('hidden');
             document.getElementById('empty-chat-state').classList.add('hidden');
             document.getElementById('messages-container').classList.remove('hidden');
             document.getElementById('chat-input-area').classList.remove('hidden');
-            document.getElementById('message-input').placeholder = `Message @${friend}`;
-
-            connectToPeer(friend, true);
             await reloadActiveChatMessages();
-            await refreshContactsList();
         }
 
         function switchToDMView() {
@@ -2098,17 +1289,9 @@
             document.getElementById('server-sidebar-body').classList.add('hidden');
             document.getElementById('server-members-sidebar').classList.add('hidden');
             document.getElementById('toggle-members-btn').classList.add('hidden');
-
-            if (state.activeChat) selectChat(state.activeChat);
-            else {
-                document.getElementById('active-chat-icon').className = 'fa-solid fa-at text-discord-muted text-lg';
-                document.getElementById('active-chat-name').textContent = 'Select a friend or server';
-                document.getElementById('active-chat-status').classList.add('hidden');
-                document.getElementById('call-action-buttons').classList.add('hidden');
-                document.getElementById('empty-chat-state').classList.remove('hidden');
-                document.getElementById('messages-container').classList.add('hidden');
-                document.getElementById('chat-input-area').classList.add('hidden');
-            }
+            document.getElementById('empty-chat-state').classList.remove('hidden');
+            document.getElementById('messages-container').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.add('hidden');
             refreshServersList();
         }
 
@@ -2118,232 +1301,100 @@
             rail.innerHTML = '';
             state.servers.forEach(srv => {
                 const isSelected = state.activeView === 'server' && state.activeServerId === srv.serverId;
-                const initials = srv.name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
                 const btn = document.createElement('button');
-                btn.title = srv.name;
-                btn.className = `w-12 h-12 font-bold text-sm flex items-center justify-center transition-all duration-150 ${
-                    isSelected ? 'rounded-xl bg-discord-blurple text-white shadow-md' : 'rounded-3xl bg-discord-dark hover:rounded-xl hover:bg-discord-blurple text-discord-text hover:text-white'
-                }`;
-                btn.textContent = initials;
+                btn.className = `w-12 h-12 font-bold text-sm flex items-center justify-center transition-all ${isSelected ? 'rounded-xl bg-discord-blurple text-white shadow-md' : 'rounded-3xl bg-discord-dark hover:rounded-xl hover:bg-discord-blurple text-discord-text'}`;
+                btn.textContent = srv.name.substring(0, 2).toUpperCase();
                 btn.onclick = () => selectServer(srv.serverId);
                 rail.appendChild(btn);
             });
         }
 
-        async function selectServer(serverId, channelId = null) {
+        async function selectServer(serverId, channelId = null, channelType = 'text') {
             const server = state.servers.find(s => s.serverId === serverId);
             if (!server) return;
-
             state.activeView = 'server';
             state.activeServerId = serverId;
             state.activeChannelId = channelId || server.channels[0]?.id;
+            state.activeChannelType = channelType;
 
             document.getElementById('dm-sidebar-header').classList.add('hidden');
             document.getElementById('dm-sidebar-body').classList.add('hidden');
             document.getElementById('server-sidebar-header').classList.remove('hidden');
             document.getElementById('server-sidebar-body').classList.remove('hidden');
             document.getElementById('sidebar-server-name').textContent = server.name;
-
             document.getElementById('call-action-buttons').classList.add('hidden');
             document.getElementById('toggle-members-btn').classList.remove('hidden');
-            if (state.showMemberSidebar) document.getElementById('server-members-sidebar').classList.remove('hidden');
+            document.getElementById('server-members-sidebar').classList.remove('hidden');
 
             renderServerChannels(server);
             renderServerMembers(server);
-            await refreshServersList();
 
-            const activeCh = server.channels.find(c => c.id === state.activeChannelId);
-            if (activeCh) {
-                document.getElementById('active-chat-icon').className = 'fa-solid fa-hashtag text-discord-muted text-lg';
-                document.getElementById('active-chat-name').textContent = activeCh.name;
-                const statusBadge = document.getElementById('active-chat-status');
-                statusBadge.classList.remove('hidden');
-                statusBadge.textContent = `${server.members.length} Members`;
-                statusBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-discord-darkest text-discord-muted';
-
+            if (channelType === 'voice') {
+                joinVoiceChannel(serverId, channelId);
+            } else {
                 document.getElementById('empty-chat-state').classList.add('hidden');
                 document.getElementById('messages-container').classList.remove('hidden');
                 document.getElementById('chat-input-area').classList.remove('hidden');
-                document.getElementById('message-input').placeholder = `Message #${activeCh.name}`;
-
                 await reloadActiveChatMessages();
             }
         }
 
         function renderServerChannels(server) {
-            const list = document.getElementById('server-channels-list');
-            list.innerHTML = '';
-            server.channels.forEach(ch => {
-                const isActive = ch.id === state.activeChannelId;
+            const textList = document.getElementById('server-text-channels-list');
+            textList.innerHTML = '';
+            (server.channels || []).forEach(ch => {
                 const btn = document.createElement('button');
-                btn.className = `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition ${isActive ? 'bg-discord-hover text-white font-medium' : 'text-discord-muted hover:bg-discord-hover/60 hover:text-discord-text'}`;
-                btn.innerHTML = `<i class="fa-solid fa-hashtag text-xs opacity-70"></i><span class="truncate">${ch.name}</span>`;
-                btn.onclick = () => { selectServer(server.serverId, ch.id); closeMobileSidebar(); };
-                list.appendChild(btn);
+                btn.className = `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition ${ch.id === state.activeChannelId ? 'bg-discord-hover text-white' : 'text-discord-muted hover:bg-discord-hover/60'}`;
+                btn.innerHTML = `<i class="fa-solid fa-hashtag text-xs"></i><span class="truncate">${ch.name}</span>`;
+                btn.onclick = () => selectServer(server.serverId, ch.id, 'text');
+                textList.appendChild(btn);
+            });
+
+            const voiceList = document.getElementById('server-voice-channels-list');
+            voiceList.innerHTML = '';
+            (server.voiceChannels || []).forEach(vch => {
+                const btn = document.createElement('button');
+                btn.className = `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition ${vch.id === state.activeChannelId ? 'bg-discord-hover text-white' : 'text-discord-muted hover:bg-discord-hover/60'}`;
+                btn.innerHTML = `<i class="fa-solid fa-volume-high text-xs"></i><span class="truncate">${vch.name}</span>`;
+                btn.onclick = () => selectServer(server.serverId, vch.id, 'voice');
+                voiceList.appendChild(btn);
             });
         }
 
         function renderServerMembers(server) {
             const container = document.getElementById('server-members-list');
             container.innerHTML = '';
-            const grouped = {};
-            server.roles.forEach(r => { grouped[r.id] = { role: r, members: [] }; });
-            grouped['unassigned'] = { role: { name: 'Members', color: '#949ba4' }, members: [] };
-
+            const row = document.createElement('div');
+            row.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-1.5">Members — ${server.members.length}</div>`;
             server.members.forEach(m => {
-                const topRole = getMemberTopRole(server, m);
-                if (topRole && grouped[topRole.id]) grouped[topRole.id].members.push(m);
-                else grouped['unassigned'].members.push(m);
+                row.innerHTML += `<div class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-discord-hover/50 cursor-pointer"><div class="w-7 h-7 rounded-full bg-discord-blurple flex items-center justify-center text-white text-xs font-bold">${m[0].toUpperCase()}</div><span class="text-sm font-medium truncate">${m}</span></div>`;
             });
-
-            Object.values(grouped).forEach(group => {
-                if (group.members.length === 0) return;
-                const section = document.createElement('div');
-                section.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-discord-muted mb-1.5">${group.role.name} — ${group.members.length}</div>`;
-                group.members.forEach(username => {
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-discord-hover/50 cursor-pointer';
-                    row.innerHTML = `<div class="w-7 h-7 rounded-full bg-discord-blurple flex items-center justify-center text-white text-xs font-bold">${username[0].toUpperCase()}</div><span class="text-sm font-medium truncate" style="color:${group.role.color}">${username}</span>`;
-                    row.onclick = () => openUserProfileModal(username);
-                    section.appendChild(row);
-                });
-                container.appendChild(section);
-            });
+            container.appendChild(row);
         }
 
         function renderDiscoveredServers() {
             const grid = document.getElementById('discovered-servers-grid');
-            const query = (document.getElementById('server-search-input').value || '').toLowerCase();
             grid.innerHTML = '';
-            const list = Object.values(state.discoveredServers).filter(s => s.name.toLowerCase().includes(query) || (s.description || '').toLowerCase().includes(query));
-
-            if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-discord-muted">No public servers discovered yet. Create one or join by ID!</div>`;
-                return;
-            }
-
-            list.forEach(srv => {
-                const alreadyJoined = state.servers.some(s => s.serverId === srv.serverId);
+            Object.values(state.discoveredServers).forEach(srv => {
                 const card = document.createElement('div');
                 card.className = 'bg-discord-darker border border-discord-darkest rounded-xl p-4 flex flex-col justify-between gap-3';
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1"><h4 class="font-bold text-white truncate">${srv.name}</h4><span class="text-[10px] px-2 py-0.5 rounded-full bg-discord-darkest text-discord-muted">Host: @${srv.hostUsername}</span></div>
-                        <p class="text-xs text-discord-muted line-clamp-2">${srv.description || ''}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-discord-darkest">
-                        <span class="text-[11px] text-discord-muted">${srv.members?.length || 1} members</span>
-                        <button class="join-srv-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${alreadyJoined ? 'bg-discord-hover text-white' : 'bg-discord-blurple hover:bg-discord-blurpleHover text-white'}">${alreadyJoined ? 'Open' : 'Join'}</button>
-                    </div>
-                `;
-                card.querySelector('.join-srv-btn').onclick = async () => {
-                    await joinServer(srv);
-                    document.getElementById('discover-servers-modal').classList.add('hidden');
-                };
+                card.innerHTML = `<div><h4 class="font-bold text-white">${srv.name}</h4><p class="text-xs text-discord-muted">${srv.description || ''}</p></div><div class="flex gap-2"><button class="join-btn flex-1 bg-discord-blurple text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Join</button><button class="copy-link-btn bg-discord-darkest text-discord-muted hover:text-white px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-link"></i></button></div>`;
+                card.querySelector('.join-btn').onclick = async () => { await joinServer(srv); document.getElementById('discover-servers-modal').classList.add('hidden'); };
+                card.querySelector('.copy-link-btn').onclick = () => { navigator.clipboard.writeText(srv.serverId); showToast('Server invite code copied!', 'success'); };
                 grid.appendChild(card);
             });
         }
 
-        function openModPanel() {
-            const server = state.servers.find(s => s.serverId === state.activeServerId);
-            if (!server || !isServerModOrOwner(server, state.currentUser.username)) {
-                showToast('You do not have moderator permissions on this server.', 'error');
-                return;
-            }
-
-            const listEl = document.getElementById('mod-members-list');
-            listEl.innerHTML = '';
-            server.members.forEach(member => {
-                if (member === server.hostUsername && server.hostUsername !== state.currentUser.username) return;
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-discord-darker px-3 py-2 rounded-lg';
-                row.innerHTML = `
-                    <span class="text-sm text-white font-medium">@${member}</span>
-                    <div class="flex gap-1.5">
-                        <button class="warn-btn px-2.5 py-1 bg-yellow-600/20 text-yellow-400 rounded text-xs">Warn</button>
-                        <button class="mute-btn px-2.5 py-1 bg-orange-600/20 text-orange-400 rounded text-xs">Mute</button>
-                        <button class="kick-btn px-2.5 py-1 bg-red-600/20 text-red-400 rounded text-xs">Kick</button>
-                        <button class="ban-btn px-2.5 py-1 bg-discord-red text-white rounded text-xs">Ban</button>
-                    </div>
-                `;
-                row.querySelector('.warn-btn').onclick = async () => {
-                    server.auditLog.unshift(`[Mod] @${state.currentUser.username} warned @${member}`);
-                    await dbSaveServer(server);
-                    syncServerToAllMembers(server);
-                    showToast(`Warned @${member}`, 'success');
-                    openModPanel();
-                };
-                row.querySelector('.mute-btn').onclick = async () => {
-                    server.mutedMembers[member] = Date.now() + (15 * 60 * 1000);
-                    server.auditLog.unshift(`[Mod] @${state.currentUser.username} muted @${member} for 15m`);
-                    await dbSaveServer(server);
-                    syncServerToAllMembers(server);
-                    showToast(`Muted @${member} for 15m`, 'success');
-                    openModPanel();
-                };
-                row.querySelector('.kick-btn').onclick = async () => {
-                    server.members = server.members.filter(m => m !== member);
-                    server.auditLog.unshift(`[Mod] @${state.currentUser.username} kicked @${member}`);
-                    await dbSaveServer(server);
-                    syncServerToAllMembers(server);
-                    showToast(`Kicked @${member}`, 'success');
-                    openModPanel();
-                    renderServerMembers(server);
-                };
-                row.querySelector('.ban-btn').onclick = async () => {
-                    server.members = server.members.filter(m => m !== member);
-                    if (!server.bannedMembers) server.bannedMembers = [];
-                    server.bannedMembers.push(member);
-                    server.auditLog.unshift(`[Mod] @${state.currentUser.username} banned @${member}`);
-                    await dbSaveServer(server);
-                    syncServerToAllMembers(server);
-                    showToast(`Banned @${member}`, 'success');
-                    openModPanel();
-                    renderServerMembers(server);
-                };
-                listEl.appendChild(row);
-            });
-
-            const auditEl = document.getElementById('mod-audit-log');
-            auditEl.innerHTML = server.auditLog.map(l => `<div>${l}</div>`).join('');
-            document.getElementById('mod-panel-modal').classList.remove('hidden');
-        }
-
-        function closeMobileSidebar() {
-            document.getElementById('sidebar').classList.add('-translate-x-full');
-            document.getElementById('sidebar-backdrop').classList.add('hidden');
-        }
-
-        function showToast(message, type = 'info') {
+        function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const colors = { success: 'bg-discord-green text-white', error: 'bg-discord-red text-white', info: 'bg-discord-blurple text-white' };
-            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium transition-opacity duration-300 pointer-events-auto`;
-            toast.textContent = message;
+            toast.className = `${type === 'error' ? 'bg-discord-red' : 'bg-discord-blurple'} text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium`;
+            toast.textContent = msg;
             container.appendChild(toast);
-            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3500);
+            setTimeout(() => toast.remove(), 3000);
         }
 
-        function updateMyConnectionUI(connected, label = null) {
-            const dot = document.getElementById('my-status-dot');
-            const statusText = document.getElementById('my-peer-status');
-            const badge = document.getElementById('online-status-badge');
-            if (connected) {
-                dot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-discord-green border-2 border-discord-darkest';
-                statusText.textContent = label || 'P2P Online';
-                badge.className = 'flex items-center gap-1 text-[10px] text-discord-green';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-discord-green"></span> ${label || 'Online'}`;
-            } else {
-                dot.className = 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-yellow-500 border-2 border-discord-darkest';
-                statusText.textContent = label || 'Connecting...';
-                badge.className = 'flex items-center gap-1 text-[10px] text-yellow-500';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> ${label || 'Connecting'}`;
-            }
-        }
-
-        // ==========================================
-        // 7. EVENT LISTENERS & BOOTSTRAP
-        // ==========================================
+        // EVENT LISTENERS & WIRING
         window.addEventListener('DOMContentLoaded', async () => {
             await initDB();
             loadBrowserAccounts();
@@ -2352,21 +1403,19 @@
             PRESET_GIFS.forEach(url => {
                 const img = document.createElement('img');
                 img.src = url;
-                img.className = 'w-full h-20 object-cover rounded-lg cursor-pointer hover:opacity-80 transition bg-discord-darkest';
+                img.className = 'w-full h-20 object-cover rounded-lg cursor-pointer hover:opacity-80 transition';
                 img.onclick = () => { sendMessage('gif', url); document.getElementById('gif-picker').classList.add('hidden'); };
                 gifGrid.appendChild(img);
             });
 
-            const savedUsername = localStorage.getItem('peercord_session');
-            if (savedUsername) {
-                const user = await dbGetUser(savedUsername);
-                if (user) await loginSuccess(user);
-            }
+            const saved = localStorage.getItem('peercord_session');
+            if (saved) { const u = await dbGetUser(saved); if (u) loginSuccess(u); }
 
             document.getElementById('auth-toggle-btn').addEventListener('click', () => {
                 state.isRegisterMode = !state.isRegisterMode;
                 document.getElementById('auth-title').textContent = state.isRegisterMode ? 'Create Account' : 'Welcome back!';
-                document.getElementById('auth-submit-btn').textContent = state.isRegisterMode ? 'Register & Enter' : 'Log In';
+                document.getElementById('auth-subtitle').textContent = state.isRegisterMode ? 'Register a secure local identity.' : 'Serverless P2P Communities & Voice Channels.';
+                document.getElementById('auth-submit-btn').textContent = state.isRegisterMode ? 'Register' : 'Log In';
                 document.getElementById('auth-toggle-text').textContent = state.isRegisterMode ? 'Already have an account?' : 'Need an account?';
                 document.getElementById('auth-toggle-btn').textContent = state.isRegisterMode ? 'Log In' : 'Register';
             });
@@ -2374,201 +1423,108 @@
             document.getElementById('auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const username = document.getElementById('auth-username').value.trim().toLowerCase();
-                const password = document.getElementById('auth-password').value;
-                const passwordHash = await hashPassword(password);
-                const existingUser = await dbGetUser(username);
-
+                const passwordHash = await hashPassword(document.getElementById('auth-password').value);
+                const existing = await dbGetUser(username);
                 if (state.isRegisterMode) {
-                    if (existingUser) {
-                        showToast('Username already taken. Choose another.', 'error');
-                        return;
-                    }
-                    const newUser = {
-                        username,
-                        passwordHash,
-                        coins: 50,
-                        pronouns: '',
-                        bio: '',
-                        avatarUrl: '',
-                        bannerUrl: '',
-                        activeEffect: null,
-                        unlockedEffects: [],
-                        completedQuests: [],
-                        dailyQuestTimestamp: Date.now(),
-                        settings: { maxMessages: 200, maxAgeHours: 0 }
-                    };
+                    if (existing) { showToast('Username already taken', 'error'); return; }
+                    const newUser = { username, passwordHash, coins: 50, pronouns: '', bio: '', activeEffect: null, unlockedEffects: [], completedQuests: [] };
                     await dbSaveUser(newUser);
-                    showToast('Account created with 50 bonus coins!', 'success');
-                    await loginSuccess(newUser);
+                    loginSuccess(newUser);
                 } else {
-                    if (!existingUser || existingUser.passwordHash !== passwordHash) {
-                        showToast('Invalid username or password.', 'error');
-                        return;
-                    }
-                    await loginSuccess(existingUser);
+                    if (!existing || existing.passwordHash !== passwordHash) { showToast('Invalid credentials', 'error'); return; }
+                    loginSuccess(existing);
                 }
             });
 
-            document.getElementById('logout-btn').addEventListener('click', logout);
-            document.getElementById('copy-id-btn').addEventListener('click', () => {
-                const temp = document.createElement('input');
-                temp.value = state.currentUser.username;
-                document.body.appendChild(temp);
-                temp.select();
-                document.execCommand('copy');
-                document.body.removeChild(temp);
-                showToast('Copied username!', 'success');
-            });
-
-            // Navigation
+            document.getElementById('logout-btn').addEventListener('click', () => { localStorage.removeItem('peercord_session'); window.location.reload(); });
             document.getElementById('nav-home-btn').addEventListener('click', switchToDMView);
             document.getElementById('my-profile-trigger').addEventListener('click', () => openUserProfileModal(state.currentUser.username));
             document.getElementById('close-profile-modal').addEventListener('click', () => document.getElementById('profile-modal').classList.add('hidden'));
             document.getElementById('save-profile-btn').addEventListener('click', saveMyProfile);
 
-            // Add Friend / DM Modal
             document.getElementById('open-add-friend-btn').addEventListener('click', () => document.getElementById('add-friend-modal').classList.remove('hidden'));
             document.getElementById('close-add-friend-modal').addEventListener('click', () => document.getElementById('add-friend-modal').classList.add('hidden'));
-            document.getElementById('cancel-add-friend').addEventListener('click', () => document.getElementById('add-friend-modal').classList.add('hidden'));
-            document.getElementById('empty-add-friend-btn').addEventListener('click', () => document.getElementById('add-friend-modal').classList.remove('hidden'));
             document.getElementById('add-friend-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const friendName = document.getElementById('friend-username-input').value.trim().toLowerCase();
-                if (!friendName || friendName === state.currentUser.username) {
-                    showToast('Invalid username.', 'error');
-                    return;
-                }
-                await dbSaveContact(friendName);
+                const f = document.getElementById('friend-username-input').value.trim().toLowerCase();
+                await dbSaveContact(f);
                 await refreshContactsList();
-                sendToPeerUser(friendName, { type: 'friend-request', from: state.currentUser.username, to: friendName });
-                document.getElementById('add-friend-form').reset();
+                sendToPeerUser(f, { type: 'friend-request', from: state.currentUser.username, to: f });
                 document.getElementById('add-friend-modal').classList.add('hidden');
-                selectChat(friendName);
-                showToast(`Connected with @${friendName}!`, 'success');
+                selectChat(f);
             });
 
-            // Settings & Cache clear
-            document.getElementById('open-settings-btn').addEventListener('click', () => {
-                document.getElementById('setting-max-messages').value = state.currentUser.settings?.maxMessages || 200;
-                document.getElementById('setting-max-age').value = state.currentUser.settings?.maxAgeHours || 0;
-                document.getElementById('settings-modal').classList.remove('hidden');
-            });
-            document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
-            document.getElementById('cancel-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
-            document.getElementById('settings-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                state.currentUser.settings = {
-                    maxMessages: parseInt(document.getElementById('setting-max-messages').value) || 200,
-                    maxAgeHours: parseInt(document.getElementById('setting-max-age').value) || 0
-                };
-                await dbSaveUser(state.currentUser);
-                await pruneOldMessages();
-                document.getElementById('settings-modal').classList.add('hidden');
-                showToast('Settings saved!', 'success');
-            });
-
-            document.getElementById('clear-all-data-btn').addEventListener('click', async () => {
-                if (confirm('Are you sure you want to clear all local IndexedDB cache and messages?')) {
-                    const req = indexedDB.deleteDatabase('PeerCordDB');
-                    req.onsuccess = () => {
-                        localStorage.clear();
-                        alert('All local cache cleared. Reloading app.');
-                        window.location.reload();
-                    };
-                }
-            });
-
-            // Shop & Quests
-            document.getElementById('open-shop-btn').addEventListener('click', () => {
-                document.getElementById('shop-modal').classList.remove('hidden');
-                renderShopAndQuests();
-            });
+            document.getElementById('open-shop-btn').addEventListener('click', () => { document.getElementById('shop-modal').classList.remove('hidden'); renderShopAndQuests(); });
             document.getElementById('close-shop-modal').addEventListener('click', () => document.getElementById('shop-modal').classList.add('hidden'));
             document.getElementById('shop-tab-items').addEventListener('click', () => {
-                document.getElementById('shop-content-items').classList.remove('hidden');
-                document.getElementById('shop-content-quests').classList.add('hidden');
                 document.getElementById('shop-tab-items').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-discord-blurple text-white';
                 document.getElementById('shop-tab-quests').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-discord-darker text-discord-muted';
+                document.getElementById('shop-content-items').classList.remove('hidden');
+                document.getElementById('shop-content-quests').classList.add('hidden');
             });
             document.getElementById('shop-tab-quests').addEventListener('click', () => {
-                document.getElementById('shop-content-quests').classList.remove('hidden');
-                document.getElementById('shop-content-items').classList.add('hidden');
                 document.getElementById('shop-tab-quests').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-discord-blurple text-white';
                 document.getElementById('shop-tab-items').className = 'px-4 py-2 rounded-lg text-xs font-bold bg-discord-darker text-discord-muted';
+                document.getElementById('shop-content-quests').classList.remove('hidden');
+                document.getElementById('shop-content-items').classList.add('hidden');
+                const qContainer = document.getElementById('shop-content-quests');
+                qContainer.innerHTML = `<div class="bg-discord-darker p-4 rounded-xl flex items-center justify-between"><div><h4 class="font-bold text-white mb-1">Quest 1: Send a Message</h4><p class="text-xs text-discord-muted">Reward: +25 Coins</p></div><span class="text-xs px-3 py-1 rounded-lg ${state.currentUser.completedQuests?.includes('q1') ? 'bg-discord-green text-white' : 'bg-discord-blurple text-white'}">${state.currentUser.completedQuests?.includes('q1') ? 'Completed' : 'Active'}</span></div>`;
             });
 
-            // Server creation & discovery
             document.getElementById('open-create-server-btn').addEventListener('click', () => document.getElementById('create-server-modal').classList.remove('hidden'));
             document.getElementById('close-create-server-modal').addEventListener('click', () => document.getElementById('create-server-modal').classList.add('hidden'));
             document.getElementById('cancel-create-server').addEventListener('click', () => document.getElementById('create-server-modal').classList.add('hidden'));
             document.getElementById('create-server-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 await createServer(document.getElementById('new-server-name').value, document.getElementById('new-server-desc').value, document.getElementById('new-server-public').checked);
-                document.getElementById('create-server-form').reset();
                 document.getElementById('create-server-modal').classList.add('hidden');
             });
 
-            document.getElementById('open-discover-servers-btn').addEventListener('click', () => {
-                document.getElementById('discover-servers-modal').classList.remove('hidden');
-                broadcastSyncState();
-                renderDiscoveredServers();
-            });
+            document.getElementById('open-discover-servers-btn').addEventListener('click', () => { document.getElementById('discover-servers-modal').classList.remove('hidden'); broadcastSyncState(); renderDiscoveredServers(); });
             document.getElementById('close-discover-modal').addEventListener('click', () => document.getElementById('discover-servers-modal').classList.add('hidden'));
-            document.getElementById('server-search-input').addEventListener('input', renderDiscoveredServers);
-            document.getElementById('join-by-id-btn').addEventListener('click', async () => {
-                const sId = document.getElementById('direct-server-id-input').value.trim();
-                const srv = state.discoveredServers[sId];
-                if (srv) {
-                    await joinServer(srv);
-                    document.getElementById('discover-servers-modal').classList.add('hidden');
-                } else {
-                    showToast('Server ID not found in local discovery cache.', 'error');
-                }
+            document.getElementById('copy-server-link-btn').addEventListener('click', () => {
+                navigator.clipboard.writeText(state.activeServerId);
+                showToast('Server invite code copied!', 'success');
             });
-            document.getElementById('open-mod-panel-btn').addEventListener('click', openModPanel);
-            document.getElementById('close-mod-panel').addEventListener('click', () => document.getElementById('mod-panel-modal').classList.add('hidden'));
+            document.getElementById('join-by-id-btn').addEventListener('click', async () => {
+                const code = document.getElementById('direct-server-id-input').value.trim();
+                const srv = state.discoveredServers[code];
+                if (srv) { await joinServer(srv); document.getElementById('discover-servers-modal').classList.add('hidden'); }
+                else showToast('Server code not found', 'error');
+            });
 
-            // Calling & Screen Share
+            document.getElementById('open-settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('hidden'));
+            document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+            document.getElementById('cancel-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+            document.getElementById('clear-all-data-btn').addEventListener('click', clearAllData);
+
             document.getElementById('start-voice-call-btn').addEventListener('click', () => startCall(false));
             document.getElementById('start-video-call-btn').addEventListener('click', () => startCall(true));
             document.getElementById('accept-call-btn').addEventListener('click', acceptIncomingCall);
             document.getElementById('reject-call-btn').addEventListener('click', rejectIncomingCall);
-            document.getElementById('end-call-btn').addEventListener('click', () => endActiveCall(true));
+            document.getElementById('end-call-btn').addEventListener('click', endActiveCall);
             document.getElementById('toggle-screen-share-btn').addEventListener('click', toggleScreenShare);
 
-            document.getElementById('toggle-mic-btn').addEventListener('click', () => {
-                if (!state.localStream) return;
-                state.isMicMuted = !state.isMicMuted;
-                state.localStream.getAudioTracks().forEach(t => t.enabled = !state.isMicMuted);
-                document.getElementById('toggle-mic-btn').innerHTML = state.isMicMuted ? '<i class="fa-solid fa-microphone-slash text-discord-red"></i>' : '<i class="fa-solid fa-microphone"></i>';
-            });
-            document.getElementById('toggle-cam-btn').addEventListener('click', () => {
-                if (!state.localStream || state.isScreenSharing) return;
-                state.isCamOff = !state.isCamOff;
-                state.localStream.getVideoTracks().forEach(t => t.enabled = !state.isCamOff);
-                updateCallMediaPlaceholders(!state.isCamOff);
-            });
-
-            // Message Sending
             const msgInput = document.getElementById('message-input');
-            const triggerSend = () => {
-                if (msgInput.value.trim()) {
-                    classifyTextAndSend(msgInput.value);
-                    msgInput.value = '';
-                }
-            };
-            document.getElementById('send-msg-btn').addEventListener('click', triggerSend);
-            msgInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); triggerSend(); }
-            });
-            document.getElementById('media-file-input').addEventListener('change', (e) => {
-                if (e.target.files?.[0]) { handleFileUpload(e.target.files[0]); e.target.value = ''; }
-            });
+            document.getElementById('send-msg-btn').addEventListener('click', () => { if (msgInput.value.trim()) { sendMessage('text', msgInput.value); msgInput.value = ''; } });
+            msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (msgInput.value.trim()) { sendMessage('text', msgInput.value); msgInput.value = ''; } } });
             document.getElementById('toggle-gif-btn').addEventListener('click', () => document.getElementById('gif-picker').classList.toggle('hidden'));
             document.getElementById('close-gif-picker').addEventListener('click', () => document.getElementById('gif-picker').classList.add('hidden'));
             document.getElementById('send-custom-url-btn').addEventListener('click', () => {
                 const url = document.getElementById('custom-gif-url').value.trim();
-                if (url) { classifyTextAndSend(url); document.getElementById('custom-gif-url').value = ''; document.getElementById('gif-picker').classList.add('hidden'); }
+                if (url) { sendMessage('image', url); document.getElementById('custom-gif-url').value = ''; document.getElementById('gif-picker').classList.add('hidden'); }
+            });
+
+            document.getElementById('media-file-input').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (uploadEvent) => {
+                    const dataUrl = uploadEvent.target.result;
+                    const type = file.type.startsWith('video/') ? 'video' : 'image';
+                    sendMessage(type, dataUrl, file.name);
+                };
+                reader.readAsDataURL(file);
             });
         });
     </script>
